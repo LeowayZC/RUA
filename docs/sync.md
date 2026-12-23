@@ -48,7 +48,28 @@ git switch --track origin/work/observation-tools
 git submodule update --init
 ```
 
-两台机器同时开发时使用两个分支，经 Pull Request 合并。结束一轮工作时附上[交接记录](handoff.md)。Git 只能同步已推送的改动。
+两台机器同时开发时使用两个分支，经 Pull Request 合并。每轮更新[最近进展](progress.md)，实验按[交接模板](handoff.md)记录。Git 只能同步已推送的改动。另一台 Mac 在下次接手时更新工作副本，未保存的编辑和 Codex 对话各自保留。
+
+## 主分支发布到服务器
+
+每台负责发布的 Mac 用自己的 SSH 身份。将连接配置放在仓库内已忽略的 `.private/ssh_config`，使用 OpenSSH 的 `Host rua-release` 别名，填写本机已授权的 HostName、User、IdentityFile 和 IdentitiesOnly。独立核对服务器主机指纹并保存到本机 known_hosts。把服务器上的专用绝对目录写入 `.private/release-root`，单行路径以 `/rua_sync` 结尾。两台 Mac 指向同一个目录。不要提交这些配置。
+
+合并或推送后，在干净的 main 上运行以下命令。新克隆先按首页初始化。
+
+```bash
+bash scripts/sync.sh
+source .venv/bin/activate
+bash scripts/check.sh
+python3 scripts/publish.py
+git rev-parse HEAD
+git submodule status
+```
+
+对照发布脚本和最后两条命令的提交号。脚本先从 GitHub 获取 main，确认与本机 HEAD 相同。它通过 SSH 发送三个提交及其对应目录树，不传输提交历史、工作区临时文件、环境或本机 Git 配置。服务器需要 Bash、Git、GNU tar、GNU coreutils 和 flock，无需访问 GitHub。
+
+服务器将版本存入 `releases/<提交号>/`，验证后原子切换 `current` 链接。重复发布同一提交只核验已有副本。遇到并发变更、非快进、校验失败或连接中断时先检查现场，在主线一致后重试。不在副本中写实验结果。长任务启动前用 `readlink -f current` 固定实际目录，输出写入独立运行目录。历史版本保留供复现，发布不会重启任务。
+
+这些步骤在交接时执行，没有常驻后台进程。若当前机器只有 GitHub 权限，先推送进展，明确记录服务器待同步，由有权限的机器接手补发。
 
 ## 固定基线
 

@@ -2,6 +2,8 @@
 
 用同一模型后端比较 Fast-RUA 和 PyRUA-Coder 的原生决策循环，记录从视觉观测、代码生成到仿真执行的全过程。面向 LIBERO、LIBERO-PRO 和 RoboDojo，另整理多轮交互、灵巧手和触觉恢复的研究方案。
 
+先读[最近进展](docs/progress.md)和[协作规则](AGENTS.md)。每次交接记录验证范围、未完成事项和下一步。服务器副本与 GitHub 主分支按提交号对齐，操作见[双 Mac 协作](docs/sync.md)。
+
 ## 在另一台 Mac 开始
 
 需要 Git 和 Python 3.11 或更高版本。确认 `python3 --version` 后运行以下命令。终端默认 Python 版本较低时，用本机的新版解释器创建虚拟环境。
