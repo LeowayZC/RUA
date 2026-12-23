@@ -1,0 +1,6 @@
+[submodule "Fast-RUA"]
+	path = Fast-RUA
+	url = https://github.com/roboterax/Fast-RUA.git
+[submodule "PyRUA-Lean"]
+	path = PyRUA-Lean
+	url = https://github.com/DAGroup-PKU/PyRUA-Lean.git
