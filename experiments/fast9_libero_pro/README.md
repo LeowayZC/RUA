@@ -9,6 +9,12 @@
 - 两路 9B 分别使用一张 RTX PRO 5000 72 GB、独立 SAM3 和 vLLM 0.31.0，TP=1、BF16、关闭 thinking。沿用原 LIBERO-PRO 采样参数 temperature 1.0 和 top_p 0.95。对每个 key 和从 1 开始的轮次，将 `key:turn` 的 SHA-256 前 8 位十六进制转成采样种子。同一采样种子仍可能产生不同动作。
 - 在仓库根目录设置本地 `MODEL_PATH`、`DRAFT_MODEL` 和单卡 `CUDA_VISIBLE_DEVICES`，运行 `bash experiments/fast9_libero_pro/serve.sh`。客户端按清单为每一项调用上游 `examples/eval/eval_libero.sh` 的 single 模式。模型服务、仿真依赖、轨迹采集和计时代理需单独准备。服务启动脚本不执行评测。
 
+## 两张卡并行续跑
+
+普通 9B 在第 171 局结束后停止，保留 113 次成功和 58 次失败。加速版切换前完成 84 局，原始记录仍在，剩余 156 局分给两个独立的单卡模型副本。每个副本有自己的 SAM3、推理服务和计时代理。两路都使用 TP=1，每张卡串行执行各自领取的局。仅对比相同任务和初态。并发提高批量评测吞吐量，单局耗时仍按下文计算。
+
+先结束旧队列当前局，核对已完成的 key 与轨迹、计时、结果文件一一对应。两个进程共享相同的清单、结果目录和新建的领取目录。每个进程循环调用 [claim_next](claims.py)，用独占创建文件分配任务。传入清单中的 key 序列、两个目录的 Path 和独立设备编号。领取后再启动上游单局评测，结果通过临时文件原子替换写入。已经领取但缺少结果的任务需要核查现场，不能计为失败或重复下发。结束时检查原有记录与新增 key 的并集恰好等于清单，两者交集为空。核对各局的初态、步数、草稿提议、请求计时和视频帧数。
+
 ## 整局时间
 
 从初始观测已交给 agent 的 start 事件到最后一次工具返回或最后一次模型回复。每轮取外层事件时间差，扣除外层工具累计的 physics_s 和 observation_s，再加控制步数除以 20。该口径以控制周期替换模拟器计算时间，排除初始化、画面生成、离线录像与编码。数据来自仿真，不表示真机实测。
@@ -23,14 +29,14 @@
 在私有分析目录中设置 `SCRIPTS` 指向本目录。每个运行根目录提供含 key 列的 manifest.csv、records 下的逐局 JSON、times 下的逐请求 JSONL 和每局 episode 目录下的 events.jsonl、cells.jsonl。key 格式为 `fast-{suite}_t{task}-s{trial}`。汇总仅依赖标准库。
 
 ```bash
-python3 "$SCRIPTS/rua_clock.py" "$PLAIN9" report9 --final
+python3 "$SCRIPTS/rua_clock.py" "$PLAIN9" report9
 python3 "$SCRIPTS/rua_clock.py" "$FAST27" report27 --final
 python3 "$SCRIPTS/rua_clock.py" "$DRAFT9" report --dflash --final
-python3 "$SCRIPTS/paired_report.py"
+python3 "$SCRIPTS/paired_report.py" --expected-plain 171
 python3 -m unittest discover -s "$SCRIPTS"
 ```
 
-去掉 `--final` 可复核已有局。输出为 turns.csv、episodes.csv 和全量配对 comparison.json。基础设施异常、步数不连续、计数不对和启用 DFlash 却没有草稿提议均拒绝进入完整汇总。
+去掉 `--final` 可复核已有局。输出为 turns.csv、episodes.csv 和配对结果 comparison.json。显式指定普通版的 171 局只放宽这一组的数量校验。加速版与 27B 仍须完整配对 240 局。基础设施异常、步数不连续、计数不对和启用 DFlash 却没有草稿提议均拒绝进入完整汇总。
 
 ## 首次联调
 

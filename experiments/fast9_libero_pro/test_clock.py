@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from paired_report import compare
+from paired_report import compare, report
 from rua_clock import episode
 
 
@@ -54,3 +54,12 @@ class ClockTest(unittest.TestCase):
         result = compare(a, b, partial=True)
         self.assertEqual(result["matched"]["baseline"]["n"], 2)
         self.assertEqual(result["both_successful"]["dflash"]["n"], 1)
+        full = {str(i): game for i in range(240)}
+        old = {str(i): game for i in range(171)}
+        result = report(old, full, full, 171)
+        self.assertEqual(result["9b_plain"]["matched"]["dflash"]["n"], 171)
+        self.assertEqual(result["27b_dflash2"]["matched"]["dflash"]["n"], 240)
+        with self.assertRaises(ValueError):
+            report(old, full, full)
+        with self.assertRaises(ValueError):
+            report(old, old, full, 171)

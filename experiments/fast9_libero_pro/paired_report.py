@@ -1,4 +1,5 @@
 """Compare identical task/initial-state IDs. Outputs summaries, never raw logs."""
+import argparse
 import csv
 import json
 from pathlib import Path
@@ -39,9 +40,19 @@ def compare(left, right, partial=False):
     return result
 
 
+def report(plain, new, reference, expected_plain=240):
+    if not 0 < expected_plain <= 240 or len(plain) != expected_plain or not plain.keys() <= new.keys():
+        raise ValueError("Unexpected plain 9B coverage")
+    return {"9b_plain": compare(plain, new, partial=expected_plain < 240),
+            "27b_dflash2": compare(reference, new),
+            "coverage": {"9b_plain": len(plain), "9b_plain_stopped": expected_plain < 240,
+                         "dflash": len(new), "27b": len(reference)}}
+
+
 if __name__ == "__main__":
-    new = read("report")
-    data = {name: compare(read(folder), new)
-            for name, folder in [("9b_plain", "report9"), ("27b_dflash2", "report27")]}
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--expected-plain", type=int, default=240)
+    args = parser.parse_args()
+    data = report(read("report9"), read("report"), read("report27"), args.expected_plain)
     Path("comparison.json").write_text(json.dumps(data, indent=2) + "\n")
     print(json.dumps(data, indent=2))
