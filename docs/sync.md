@@ -2,7 +2,7 @@
 
 ## 第一次使用
 
-两台机器各维护一个独立的 Git 工作副本。按[首页](../README.md)拉取子模块并安装测试依赖。已有普通克隆时补一次 `git submodule update --init`。不要使用 GitHub 的源码 ZIP 替代含子模块的克隆。
+两台机器各维护一个独立的 Git 工作副本。按[首页](../README.md)拉取子模块并安装测试依赖。已有普通克隆时运行 `bash scripts/bootstrap.sh`，直接拉取固定提交。不要使用 GitHub 的源码 ZIP 替代含子模块的克隆。
 
 每台机器单独完成 GitHub 的写入身份验证。只读克隆公开项目无需写入授权。真实推理时再在本机登录 Codex CLI。
 

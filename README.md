@@ -7,13 +7,16 @@
 需要 Git 和 Python 3.11 或更高版本。确认 `python3 --version` 后运行以下命令。终端默认 Python 版本较低时，用本机的新版解释器创建虚拟环境。
 
 ```bash
-git clone --recurse-submodules https://github.com/LeowayZC/RUA.git
+git clone https://github.com/LeowayZC/RUA.git
 cd RUA
+bash scripts/bootstrap.sh
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -r requirements-dev.txt
 bash scripts/check.sh
 ```
+
+初始化脚本只从两个上游取固定的提交，跳过其他分支的历史和资源。已正确初始化时可重复运行。
 
 检查会核对两个上游版本、235 条任务配置、Python 与 Bash 语法、桥接器回放和四组启动参数。回放只监听临时本机端口，使用模拟响应，不需要 GPU、API Key 或 Codex 登录。首次下载代码和依赖需要网络。
 
