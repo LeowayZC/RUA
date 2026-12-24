@@ -4,9 +4,9 @@
 
 ## 当前交接 · 真机灵巧手
 
-当前优先验证右手搬运无盖空钢杯到桌面空位。上海 RTX PRO 5000 上的[固定脚本仿真与离线判分](../experiments/tabletop/README.md)已完成，两个相近布局各通过一局。每局 13.70 秒，最终水平净位移约 99 mm。控制量重放与记录逐样本一致。输入使用仿真初始杯位，未运行模型、RGB 定位或真机控制。下一步先对照 RGB 估计杯位与脚本抓取表现。精确入架和纸盒入篮后置。
+右手无盖钢杯搬运已完成[固定脚本仿真](../experiments/tabletop/README.md)和[纯 RGB 定位对照](../experiments/tabletop_rgb/README.md)。后者锁定同一套抓放动作与判分器。改进版原网格严格通过 8/9，新增位置 3/6，合计 11/15。14 局返回定位，平均 XY 误差 0.147 mm，另有 1 局定位拒绝。末秒稳定 14/15。已知尺寸、仿真标定、静态目标，每位置一次。尚未验证模型与真机。
 
-验证使用 `bash scripts/check.sh` 和 `python -B -m unittest discover -s experiments/tabletop -v`。两局的独立接触判分均通过。设备准备与三模型接入背景参见[真机交接入口](real_robot_handoff.md)，首项任务以本页为准。
+验证使用 `bash scripts/check.sh`、`python -B -m unittest discover -s experiments/tabletop -v` 和仿真环境中的 `python -B -m unittest discover -s experiments/tabletop_rgb -v`。复核初始图像和关节读数，独立重放每一局已执行的控制量。下一步检查标定扰动、遮挡及松手接触。设备准备与三模型接入背景参见[真机交接入口](real_robot_handoff.md)。精确入架和纸盒入篮后置。
 
 ## L20Z 与 RTX PRO 5000 的 LIBERO-PRO 配对评测
 
