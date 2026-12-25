@@ -2,7 +2,11 @@
 
 通过 `git log -1 -- docs/progress.md` 查询本次交接的提交和时间。每轮工作更新本页，历史记录保留在 Git 中。
 
-## 当前交接 · 真机灵巧手
+## 当前交接 · 双臂夹爪
+
+[双臂离线接口检查](../experiments/bimanual_observation/README.md)已完成。用 `python -B -m unittest discover -s experiments/bimanual_observation -v` 验证，5 项通过。上游单臂预测器不能直接消费双臂字段。优先核对实时观测的时间戳、双臂公共坐标系与夹持中心，按完整回复检查非操作侧。尚无实机推理或抓放成绩。当前仅做协议验证，未运行 Real2Sim。
+
+## 上一轮 · 真机灵巧手
 
 [R1 复测和容错](../experiments/tabletop_rgb/r1.md)完成。保持抓放脚本和判分器不变，15 个初始位置的严格成功率与 V2 相同，均为 11/15。R1 返回定位 12/15，公共 11 点 XY 均值从 0.135 变为 0.153 mm。另测 288 组偏移，14 mm 是抓起并搬运全部通过的最大已测半径，严格整局在 0.25 mm 就有失败。216 局出现松手后再接触。仅仿真，优先复核拇指卸载与撤指。验证使用 `bash scripts/check.sh`、桌面及 RGB 测试、初始观测复算、实际控制量重放及全量配对检查。
 
