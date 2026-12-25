@@ -4,6 +4,8 @@
 
 ## 当前交接 · 双臂夹爪
 
+已整理[项目 Mac 接手清单](bimanual_mac_handoff.md)，区分项目 Mac、推理服务器和现场控制电脑的职责。换机后先复核只读访问和双臂格式测试，再核对带采集时刻的真实观测。首轮尚缺现场控制电脑的连接信息，实机模型回复和执行结果均未测。
+
 [双臂离线接口检查](../experiments/bimanual_observation/README.md)已完成。用 `python -B -m unittest discover -s experiments/bimanual_observation -v` 验证，5 项通过。上游单臂预测器不能直接消费双臂字段。优先核对实时观测的时间戳、双臂公共坐标系与夹持中心，按完整回复检查非操作侧。尚无实机推理或抓放成绩。当前仅做协议验证，未运行 Real2Sim。
 
 ## 上一轮 · 真机灵巧手
