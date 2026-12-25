@@ -4,6 +4,8 @@
 
 ## 当前交接 · 真机灵巧手
 
+[右手 Real2Sim 几何对齐](../experiments/real2sim_rgb/README.md)已完成 6 局历史 RGB 录像的离线拟合、选型与验证。最终两局中，头部看右手的平均轮廓距离从 3.21 降至 2.81 px，右腕从 11.75 降至 10.94 px。独立仿真副本使用 P2 安装与头部参数、单独拟合的右腕相机位姿。接触时右腕误差仍大，头部看左手退步。未验证真机物体定位或抓放。下一步核对独立桌面基准。验证使用 `bash scripts/check.sh`、仿真环境中的 `python -B -m unittest discover -s experiments/real2sim_rgb -v` 和逐帧配对汇总。仅在机器人模型和完整场景上比对正运动学，原版本保留。
+
 右手无盖钢杯搬运已完成[固定脚本仿真](../experiments/tabletop/README.md)和[纯 RGB 定位对照](../experiments/tabletop_rgb/README.md)。后者锁定同一套抓放动作与判分器。改进版原网格严格通过 8/9，新增位置 3/6，合计 11/15。14 局返回定位，平均 XY 误差 0.147 mm，另有 1 局定位拒绝。末秒稳定 14/15。已知尺寸、仿真标定、静态目标，每位置一次。尚未验证模型与真机。
 
 验证使用 `bash scripts/check.sh`、`python -B -m unittest discover -s experiments/tabletop -v` 和仿真环境中的 `python -B -m unittest discover -s experiments/tabletop_rgb -v`。复核初始图像和关节读数，独立重放每一局已执行的控制量。下一步检查标定扰动、遮挡及松手接触。设备准备与三模型接入背景参见[真机交接入口](real_robot_handoff.md)。精确入架和纸盒入篮后置。
