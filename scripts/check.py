@@ -3,6 +3,7 @@ import ast
 import csv
 from pathlib import Path
 import subprocess
+import tempfile
 import sys
 from collections import Counter
 
@@ -63,6 +64,14 @@ def main():
             require(Counter(cmd for group in groups for cmd in group) ==
                     Counter(commands(backend, bench, None)), "Check case indices")
         print(bench, len(entries), "matched cases")
+
+    paired = ROOT / "experiments" / "async_libero_pro"
+    # Reuse the experiment's frozen ordering check without touching local run files.
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "manifest.csv").write_bytes((paired / "manifest.csv").read_bytes())
+        subprocess.run([sys.executable, "-I", "-B", str(paired / "scenes.py"),
+                        "--manifest-only"], cwd=tmp, check=True)
+    print("LIBERO-PRO 240 paired cases")
 
     files = git("ls-files").splitlines()
     for f in files:

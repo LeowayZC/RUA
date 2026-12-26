@@ -2,13 +2,15 @@
 
 通过 `git log -1 -- docs/progress.md` 查询本次交接的提交和时间。每轮工作更新本页，历史记录保留在 Git 中。
 
-## 当前交接 · Fast-RUA-27B-Real 服务准备
+## 当前交接 · Fast-RUA-27B-Real 双卡服务通过验收
 
-[项目 Mac 部署文档](fast_rua_arx5.md)使用独立的 Fast-RUA 硬件适配方案。保留现有 9B 服务，27B-Real 排队等待双卡。固定 Fast-RUA `5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1`、PyRUA-Lean `fbabc0e341b0aad39cde12dd5c49e34a112846b3`，后者未参与。两卡 RTX PRO 5000 72 GB 均通过 BF16 计算和 P2P 可用性检查。目标配置为 vLLM 0.31.0、TP=2、Qwen3.8-27B-DFlash2、7 个提议 token、温度 0.35、top-p 0.9，关闭 thinking，最大长度 65,536，最大并发 2。
+[项目 Mac 部署文档](fast_rua_arx5.md)使用独立的 Fast-RUA 硬件适配方案。2026-12-26 双卡释放后，27B-Real 自动启动并通过[服务验收](../experiments/fast27_real/README.md)。2026-12-27 再次检查了模型身份、服务参数和健康状态。固定 Fast-RUA `5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1`、PyRUA-Lean `fbabc0e341b0aad39cde12dd5c49e34a112846b3`，后者未参与。两卡 RTX PRO 5000 72 GB 均通过 BF16 计算和 P2P 可用性检查。实测配置为 vLLM 0.31.0、TP=2、Qwen3.8-27B-DFlash2、7 个提议 token、温度 0.35、top-p 0.9，关闭 thinking，最大长度 65,536，最大并发 2。
 
 [ModelScope 主权重](https://www.modelscope.cn/models/haodong123/Fast-RUA-27B-Real)版本 `9b832df9b828b8640b0a6c74389e45c576b5313f`。缓存与持久副本均通过 11/11 文件 SHA-256 校验，两分片摘要与 [Hugging Face 固定版本](https://huggingface.co/Haodong082399/Fast-RUA-27B-Real/tree/77f167782d73a411d4f84646ed8eca9b7bcce2b1)一致。索引与 1,184 个 BF16 张量逐项匹配。原生 SAM3 用一张 512×384 的存档仿真图做文本及点提示，均返回覆盖魔方的掩码。只验证接口可用性。
 
-运行 `bash scripts/check.sh` 和 `python -B -m unittest discover -s experiments/fast27_real -v`。9 项探针测试通过。新增[原生客户端检查](../experiments/fast27_real/client.py)和[服务端多模态验收](../experiments/fast27_real/probe.py)。等待任务已验证会在现有服务占用资源时阻止拉起。下一步等待双卡释放，确认模型身份、工具格式及实际投机解码计数。尚无 27B-Real 在线推理结果，无实机操作。ARX5 适配器、只读 Session 和假控制器待实现。
+原生客户端首个三视图请求耗时 8,344.61 ms。随后 3 个相同输入的请求均返回格式有效的 Python 工具调用，平均首 token 252.80 ms、引擎 717.84 ms、网关往返 1,045.01 ms。接受 135 / 301 个草稿 token（44.85%）。仅在仿真图上核对协议和计数，未执行生成代码，未测实机动作、成功率或配对加速倍数。接下来开发 Fast-RUA 原生 ARX5 只读 Session 与假控制器。
+
+[仓库首页](../README.md)现按评测、模型、数据与部署组织。运行 `bash scripts/check.sh` 检查固定版本、两份评测方案、桥接、推理探针和计时工具。安装可选视觉依赖后用 `bash scripts/check.sh --vision` 增测标定、几何和仿真评分。基础检查通过 31 项单测，含视觉的完整检查通过 51 项。离线测试使用模拟响应，连接既有服务的命令见[复核步骤](../experiments/fast27_real/README.md#复核步骤)。
 
 ## 既往记录 · 双臂夹爪
 
@@ -59,6 +61,6 @@ AsyncRUA 单卡已完成 240 局，188 局成功，32 局耗尽控制步预算�
 
 ## 验证和接手
 
-`bash scripts/check.sh` 检查版本、清单、桥接回放和四组预演参数。本次实验另用 `python3 scenes.py --manifest-only` 核对清单，运行后用 `python -B report.py --check-video --final` 核对全部计时、步数和视频。
+[AsyncRUA 配对实验](../experiments/async_libero_pro/README.md)在对应实验目录中另用 `python3 scenes.py --manifest-only` 核对清单，运行后用 `python -B report.py --check-video --final` 核对计时、步数和视频。
 
 接手时先按[协作说明](sync.md)更新本地副本并核对服务器版本。准备新增评测前，先对照已有实验记录确认后端、环境、任务、seed 和布局的完成情况，再分配尚未执行的组合。真实运行的结果按[交接模板](handoff.md)记录，区分预演、有效局与中断局。

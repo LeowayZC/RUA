@@ -23,7 +23,7 @@ cat experiments/hardware_libero_pro/README.md
 | 模型及服务 | 单个引擎 | 需要延续的行为 |
 |---|---|---|
 | Fast-RUA-9B-SFT | vLLM 0.31.0，BF16，TP=1，DFlash v1，块长 16，提议 7 | Python 工具调用、SAM3，见 [9B 启动参数](../experiments/fast9_libero_pro/serve.sh) |
-| Fast-RUA-27B-RL | vLLM 0.31.0，BF16，TP=2，DFlash2，块长 8，提议 7 | 同一套 Fast 接口。保留 RL 权重，见 [服务脚本](../Fast-RUA/serving/serve_vllm.sh) |
+| Fast-RUA-27B-RL | vLLM 0.31.0，BF16，TP=2，DFlash2，块长 8，提议 7 | 同一套 Fast 接口。保留 RL 权重，见 [服务脚本](https://github.com/roboterax/Fast-RUA/blob/5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1/serving/serve_vllm.sh) |
 | AsyncRUA · SPAR-9B-RL-LIBERO-Fast | vLLM 0.34.0，BF16，TP=1，贪心解码，草稿上限 24 | 结构化动作、预测草稿复用、命令校正，见 [上游项目](https://github.com/SuhZhang/AsyncRUA) |
 
 Fast 两路仿真使用 temperature 1.0、top_p 0.95、关闭 thinking，分别加载 SAM3。9B 的草稿为 `z-lab/Qwen3.5-9B-DFlash`，27B 为 `z-lab/Qwen3.8-27B-DFlash2`。各引擎依赖隔离。曾在 L20Z 的 0、1 卡上跑 27B，2 卡跑 9B，3 卡跑 AsyncRUA。双卡 RTX PRO 5000 可依次跑三组，9B 的双副本仍各用一张卡。接手时需重新确认资源、模型路径和服务健康状态。
@@ -56,7 +56,7 @@ Sharpa Wave 仅作工作假设。若为双臂，单独记录两条基座与腕�
 
 冻结三组权重，保留仿真入口。两个模型接口共用机器人本地的观测、技能、校验和事件记录。一次仅允许一个经授权的控制端发送指令。GPU 侧负责模型推理及可选的 SAM3。现场工控机负责带时间戳的观测、轨迹检查、运动执行、触觉响应和超时处理。确认现场图像传输权限和链路延迟后再决定是否分机部署。
 
-- **Fast 两组**。参考 [真机适配说明](../Fast-RUA/docs/real_robot_adaptation.md) 和 [Franka 示例](../Fast-RUA/harness/src/rua_harness/real/franka/robolab_proxy.py)。在独立适配层保留 look、find、measure、to_world、state、goto、gripper。上游参考接口使用米和度。先用经验证的手形实现开合兼容，再单独评估多指技能。生成的 Python 只能经受限工具接口发出请求，不能直连 SDK。
+- **Fast 两组**。参考 [真机适配说明](https://github.com/roboterax/Fast-RUA/blob/5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1/docs/real_robot_adaptation.md) 和 [Franka 示例](https://github.com/roboterax/Fast-RUA/blob/5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1/harness/src/rua_harness/real/franka/robolab_proxy.py)。在独立适配层保留 look、find、measure、to_world、state、goto、gripper。上游参考接口使用米和度。先用经验证的手形实现开合兼容，再单独评估多指技能。生成的 Python 只能经受限工具接口发出请求，不能直连 SDK。
 - **AsyncRUA**。原模型接收外部与腕部图像及当前状态，输出厘米与弧度的末端增量和夹爪宽度变化。先将动作离线转换为统一坐标和单位，验证方向、左右手、边界、时效和反馈。夹爪标量只能映射到经验证的有限技能。先关闭预执行，再在执行期间计算预测、等实测状态校正后下发。最后单独评估经现场验证的无接触自由空间衔接。接触、抓握、持物、释放及交接默认禁用预测动作预执行。上游逻辑时钟需要换成实测并发时间线。
 - **技能与反馈**。第一版覆盖张开、预抓手形、包络抓握、捏取、释放、状态、接触和抓稳确认。工具返回执行状态、接触指、抓稳证据、滑移、超时和原因。未知状态保持未知。后续分开验证重抓、换握及双手协同。以[技能清单](skills.md)和[数据建议](data.md)为参考。
 

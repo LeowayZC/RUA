@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="138" height="22" viewBox="0 0 138 22" role="img">
+  <title>LIBERO-PRO Results</title>
+  <clipPath id="round"><rect width="138" height="22" rx="4"/></clipPath>
+  <g clip-path="url(#round)">
+    <rect width="138" height="22" fill="#364458"/>
+    <path fill="#1262a8" d="M84 0h54v22h-54z"/>
+  </g>
+  <g fill="white" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="11.5">
+    <text x="42" y="15">LIBERO-PRO</text>
+    <text x="111" y="15">Results</text>
+  </g>
+</svg>

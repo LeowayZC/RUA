@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" width="60" height="60" role="img">
+  <title>RUA robot arm</title>
+  <rect width="60" height="60" rx="15" fill="#13283e"/>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M10 49h23m-12-3-6-18 15-14 14 9" stroke="#fff" stroke-width="6"/>
+    <path d="m44 23 1 7m-4 9-3-5 7-5 7 3-1 6" stroke="#5ce4c3" stroke-width="3.6"/>
+    <g stroke="#13283e" stroke-width="2" fill="#5ce4c3">
+      <circle cx="15" cy="28" r="6"/><circle cx="30" cy="14" r="6"/>
+    </g>
+  </g>
+  <rect x="42" y="41" width="9" height="9" rx="1.5" fill="#ffb369"/>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="404" viewBox="0 0 1040 404" role="img" aria-labelledby="title desc">
+<title id="title">LIBERO-PRO paired evaluation</title>
+<desc id="desc">Each model ran 240 episodes per platform. The 27B RL model achieved the highest success rate on each platform. AsyncRUA had the lowest mean engine time per turn.</desc>
+<rect width="1040" height="404" rx="16" fill="#f5f8fc"/>
+<g font-family="Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif" fill="#13283e">
+  <text x="30" y="43" font-size="25" font-weight="700">LIBERO-PRO</text>
+  <text x="214" y="42" font-size="16" fill="#45576b">80 task variants × 3 initial states</text>
+  <rect x="697" y="28" width="15" height="15" rx="3" fill="#2363ad"/>
+  <text x="721" y="42" font-size="16" font-weight="600">RTX PRO 5000</text>
+  <rect x="929" y="28" width="15" height="15" rx="3" fill="#008775"/>
+  <text x="953" y="42" font-size="16" font-weight="600">L20Z</text>
+  <g font-size="17" font-weight="600">
+    <text x="30" y="95">Model</text>
+    <text x="285" y="95">Success rate ↑</text>
+    <text x="648" y="95">Mean engine time per turn ↓</text>
+  </g>
+  <path d="M30 65H1010 M30 112H1010 M30 200H1010 M30 288H1010" fill="none" stroke="#d7dfea"/>
+  <text x="30" y="153" font-size="19" font-weight="600">Fast-RUA-27B-RL</text>
+  <text x="30" y="176" font-size="15" fill="#526579">TP 2   /   DFlash2</text>
+  <rect x="285" y="134" width="221" height="16" rx="3" fill="#e1e9f1"/>
+  <rect x="285" y="134" width="186.01" height="16" rx="3" fill="#2363ad"/>
+  <text x="593" y="148" font-size="17" text-anchor="end" font-weight="600">84.17%</text>
+  <rect x="648" y="134" width="238" height="16" rx="3" fill="#e1e9f1"/>
+  <rect x="648" y="134" width="217.55" height="16" rx="3" fill="#2363ad"/>
+  <text x="1005" y="148" font-size="17" text-anchor="end" font-weight="600">1,462.52 ms</text>
+  <rect x="285" y="161" width="221" height="16" rx="3" fill="#e1e9f1"/>
+  <rect x="285" y="161" width="182.32" height="16" rx="3" fill="#008775"/>
+  <text x="593" y="175" font-size="17" text-anchor="end" font-weight="600">82.50%</text>
+  <rect x="648" y="161" width="238" height="16" rx="3" fill="#e1e9f1"/>
+  <rect x="648" y="161" width="81.46" height="16" rx="3" fill="#008775"/>
+  <text x="1005" y="175" font-size="17" text-anchor="end" font-weight="600">547.64 ms</text>
+  <text x="30" y="241" font-size="19" font-weight="600">Fast-RUA-9B-SFT</text>
+  <text x="30" y="264" font-size="15" fill="#526579">TP 1   /   DFlash</text>
+  <rect x="285" y="222" width="221" height="16" rx="3" fill="#e1e9f1"/>
+  <rect x="285" y="222" width="151.02" height="16" rx="3" fill="#2363ad"/>
+  <text x="593" y="236" font-size="17" text-anchor="end" font-weight="600">68.33%</text>
+  <rect x="648" y="222" width="238" height="16" rx="3" fill="#e1e9f1"/>
+  <rect x="648" y="222" width="153.31" height="16" rx="3" fill="#2363ad"/>
+  <text x="1005" y="236" font-size="17" text-anchor="end" font-weight="600">1,030.66 ms</text>
+  <rect x="285" y="249" width="221" height="16" rx="3" fill="#e1e9f1"/>
+  <rect x="285" y="249" width="140.89" height="16" rx="3" fill="#008775"/>
+  <text x="593" y="263" font-size="17" text-anchor="end" font-weight="600">63.75%</text>
+  <rect x="648" y="249" width="238" height="16" rx="3" fill="#e1e9f1"/>
+  <rect x="648" y="249" width="65.94" height="16" rx="3" fill="#008775"/>
+  <text x="1005" y="263" font-size="17" text-anchor="end" font-weight="600">443.29 ms</text>
+  <text x="30" y="329" font-size="19" font-weight="600">AsyncRUA</text>
+  <text x="30" y="352" font-size="15" fill="#526579">SPAR-9B-RL-LIBERO-Fast</text>
+  <rect x="285" y="310" width="221" height="16" rx="3" fill="#e1e9f1"/>
+  <rect x="285" y="310" width="169.43" height="16" rx="3" fill="#2363ad"/>
+  <text x="593" y="324" font-size="17" text-anchor="end" font-weight="600">76.67%</text>
+  <rect x="648" y="310" width="238" height="16" rx="3" fill="#e1e9f1"/>
+  <rect x="648" y="310" width="90.89" height="16" rx="3" fill="#2363ad"/>
+  <text x="1005" y="324" font-size="17" text-anchor="end" font-weight="600">611.02 ms</text>
+  <rect x="285" y="337" width="221" height="16" rx="3" fill="#e1e9f1"/>
+  <rect x="285" y="337" width="173.12" height="16" rx="3" fill="#008775"/>
+  <text x="593" y="351" font-size="17" text-anchor="end" font-weight="600">78.33%</text>
+  <rect x="648" y="337" width="238" height="16" rx="3" fill="#e1e9f1"/>
+  <rect x="648" y="337" width="39.96" height="16" rx="3" fill="#008775"/>
+  <text x="1005" y="351" font-size="17" text-anchor="end" font-weight="600">268.62 ms</text>
+</g>
+</svg>

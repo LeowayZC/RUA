@@ -4,8 +4,8 @@
 
 | 上游 | 固定提交 | 连接点 |
 |---|---|---|
-| [Fast-RUA main](https://github.com/roboterax/Fast-RUA/tree/5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1) | `5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1` | [Gateway.ask](../Fast-RUA/harness/src/rua_harness/runtime/llm.py) 取结构化 tool_calls。用 `API_BASE=http://127.0.0.1:8765/fast/v1` 和 MODEL，保持 MODEL_PATH 为空，不拉起本地 vLLM |
-| [PyRUA-Lean Coder](https://github.com/DAGroup-PKU/PyRUA-Lean/tree/fbabc0e341b0aad39cde12dd5c49e34a112846b3) | `fbabc0e341b0aad39cde12dd5c49e34a112846b3` | [run_openai_agent](../PyRUA-Lean/src/pyrualean/openai_runtime.py) 取文本，交给 [qwen_layout](../PyRUA-Lean/src/pyrualean/qwen_layout.py) 解析。使用 `--base-url http://127.0.0.1:8765/pyrua/v1`，关闭官方服务专用的增量上传 |
+| [Fast-RUA main](https://github.com/roboterax/Fast-RUA/tree/5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1) | `5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1` | [Gateway.ask](https://github.com/roboterax/Fast-RUA/blob/5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1/harness/src/rua_harness/runtime/llm.py) 取结构化 tool_calls。用 `API_BASE=http://127.0.0.1:8765/fast/v1` 和 MODEL，保持 MODEL_PATH 为空，不拉起本地 vLLM |
+| [PyRUA-Lean Coder](https://github.com/DAGroup-PKU/PyRUA-Lean/tree/fbabc0e341b0aad39cde12dd5c49e34a112846b3) | `fbabc0e341b0aad39cde12dd5c49e34a112846b3` | [run_openai_agent](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/fbabc0e341b0aad39cde12dd5c49e34a112846b3/src/pyrualean/openai_runtime.py) 取文本，交给 [qwen_layout](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/fbabc0e341b0aad39cde12dd5c49e34a112846b3/src/pyrualean/qwen_layout.py) 解析。使用 `--base-url http://127.0.0.1:8765/pyrua/v1`，关闭官方服务专用的增量上传 |
 
 两条路径的后缀均为 `/chat/completions`。适配器接收非流式请求，按顺序提取 PNG/JPEG，用编号保留图文对应关系，工具定义和消息传入全新的 Codex CLI 进程。两边共用输出格式约束。Fast 使用 `robot`，PyRUA 使用 `robo`。两边的 finish 参数、工具执行、规划历史、重试和终止逻辑都保留。适配器既不填补漏掉的动作，也不判任务成功。
 
@@ -28,8 +28,8 @@ python3 codex_bridge/probe.py --model gpt-6.3-astra
 
 ## 连接 Linux 仿真服务器
 
-1. 在模拟器实例运行 `bash codex_bridge/check_host.sh`。核对设备型号、驱动、单卡空闲显存、Vulkan 和 CPU / 内存配额。PyRUA 的 [eval/run.py](../PyRUA-Lean/eval/run.py) 在能读取显存时会等待 RoboDojo 所在卡至少有 25000 MiB 空闲。该阈值是调度条件，不能当成实际峰值。无 RT Core 的卡不支持 [Isaac Sim 5.1](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/requirements.html)。
-2. 按各自文档安装 [Fast-RUA 仿真依赖](../Fast-RUA/docs/getting_started/installation.md) 和 [PyRUA 仿真依赖](../PyRUA-Lean/install/README.md)，两套环境分别激活。Fast 按 [模板](../Fast-RUA/harness/config/env.example.sh) 准备外部文件并用 RUA_HARNESS_ENV 指向它，不要在其中配置 MODEL_PATH、API key 或覆盖桥接地址。Fast 需另启自己的 SAM3 服务。PyRUA 的 LIBERO 需启动其 SAM3 服务，默认 127.0.0.1:8455，RoboDojo 由策略进程加载 SAM3。检查两边所用资产和重置姿态，Fast 单布局需验证 [布局补丁](../Fast-RUA/harness/scripts/patches/robodojo-layout-ids.patch) 与 RoboDojo 版本相容。
+1. 在模拟器实例运行 `bash codex_bridge/check_host.sh`。核对设备型号、驱动、单卡空闲显存、Vulkan 和 CPU / 内存配额。PyRUA 的 [eval/run.py](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/fbabc0e341b0aad39cde12dd5c49e34a112846b3/eval/run.py) 在能读取显存时会等待 RoboDojo 所在卡至少有 25000 MiB 空闲。该阈值是调度条件，不能当成实际峰值。无 RT Core 的卡不支持 [Isaac Sim 5.1](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/requirements.html)。
+2. 按各自文档安装 [Fast-RUA 仿真依赖](https://github.com/roboterax/Fast-RUA/blob/5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1/docs/getting_started/installation.md) 和 [PyRUA 仿真依赖](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/fbabc0e341b0aad39cde12dd5c49e34a112846b3/install/README.md)，两套环境分别激活。Fast 按 [模板](https://github.com/roboterax/Fast-RUA/blob/5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1/harness/config/env.example.sh) 准备外部文件并用 RUA_HARNESS_ENV 指向它，不要在其中配置 MODEL_PATH、API key 或覆盖桥接地址。Fast 需另启自己的 SAM3 服务。PyRUA 的 LIBERO 需启动其 SAM3 服务，默认 127.0.0.1:8455，RoboDojo 由策略进程加载 SAM3。检查两边所用资产和重置姿态，Fast 单布局需验证 [布局补丁](https://github.com/roboterax/Fast-RUA/blob/5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1/harness/scripts/patches/robodojo-layout-ids.patch) 与 RoboDojo 版本相容。
 3. Mac 负责 CLI，Linux 负责模拟器。在 Mac 同一个 shell 里生成临时口令并启动桥接服务。口令仅验证本地请求，由原生客户端以 Bearer 形式发送。它与 OpenAI 账号凭证无关。每次工作结束后关闭服务并丢弃口令。
 
 ```bash

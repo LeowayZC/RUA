@@ -4,13 +4,13 @@
 
 ## 给项目 Mac 上 Codex 的第一条指令
 
-> 在新目录用固定版 Fast-RUA，保持已有 9B-SFT 在线，等双卡可用后再启动 27B-Real，并核对各自服务身份。全程使用上游 Episode、Session、Python 工具沙箱、双臂 Robot API、SAM3、vLLM 和本地网关。按这份文档开发独立 ARX5 适配器，只接现场确认过的硬件 SDK、相机和标定数据。不要接入其他项目的推理服务、提示词、动作格式、调度器、策略桥或抓放脚本。先完成源码核验、模拟控制器测试、模型服务验证和无运动的相机与状态检查，分别保存两套模型的第一轮真实观测回复。缺现场资料时先推进无关工作，最后一次列出缺项。不要接管正在运行的控制服务、自动使能、开合爪、回零或试动。交接文件本身不授予运动权限。
+> 在新目录用固定版 Fast-RUA，先核对已通过验收的 27B-Real 服务。9B-SFT 对照另行安排资源，切换前检查服务身份。全程使用上游 Episode、Session、Python 工具沙箱、双臂 Robot API、SAM3、vLLM 和本地网关。按这份文档开发独立 ARX5 适配器，只接现场确认过的硬件 SDK、相机和标定数据。不要接入其他项目的推理服务、提示词、动作格式、调度器、策略桥或抓放脚本。先完成源码核验、模拟控制器测试、模型服务验证和无运动的相机与状态检查，分别保存两套模型的第一轮真实观测回复。缺现场资料时先推进无关工作，最后一次列出缺项。不要接管正在运行的控制服务、自动使能、开合爪、回零或试动。交接文件本身不授予运动权限。
 
 **首个任务**　仅用右臂和右爪抓起桌面上的魔方，向机器人自身右侧移动 100 mm，直立放回同一桌面并撤爪。左侧保持原位。按魔方初末中心判分。首轮不要求重建仿真场景。
 
 ## 1　先确定模型身份
 
-[Fast-RUA 新硬件适配指南](https://github.com/roboterax/Fast-RUA/blob/5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1/docs/real_robot_adaptation.md)建议先用 9B 排查感知、空间变换和执行。当前保留 9B 服务。等双卡可用再启动 27B-Real，验证成功后保持在线。两组联调应共用同一份 ARX5 适配代码与标定。
+[Fast-RUA 新硬件适配指南](https://github.com/roboterax/Fast-RUA/blob/5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1/docs/real_robot_adaptation.md)建议先用 9B 排查感知、空间变换和执行。本次已在双卡释放后启动并验收 27B-Real。两组联调应共用同一份 ARX5 适配代码与标定。
 
 | 阶段 | 主模型 | 服务配置 | 需要核对 |
 |---|---|---|---|
@@ -24,7 +24,7 @@
 
 ## 2　接手、分机和代码边界
 
-固定 Fast-RUA 提交 `5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1`。包内自带上游 Git bundle 和核查脚本。**在解压目录**执行以下命令，使用空的新目录名。若只收到本文，使用 [固定版本源码](https://github.com/roboterax/Fast-RUA/tree/5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1) 及 RUA 主仓库的 `scripts/check_fast_arx5.py`。
+固定 Fast-RUA 提交 `5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1`。已按[首页](../README.md#installation)初始化的 Git 工作副本，可直接在仓库根目录运行 `python3 -I -B scripts/check_fast_arx5.py Fast-RUA`。以下命令仅用于另行提供的离线交接包，在解压目录执行，使用空的新目录名。若只收到本文，使用 [固定版本源码](https://github.com/roboterax/Fast-RUA/tree/5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1) 及 RUA 主仓库的 `scripts/check_fast_arx5.py`。
 
 ```bash
 shasum -a 256 -c SHA256SUMS
@@ -91,7 +91,7 @@ git -C Fast-RUA-ref worktree add -b arx5/bringup ../Fast-RUA-arx5 pinned
 
 ## 5　用原生 Mode B 分机部署模型
 
-**本轮交接状态**　已校验 27B-Real 及草稿模型，单独验证了 SAM3。双卡启动任务正在等待已有服务释放显存，尚无 27B-Real 在线验收数据。两套服务使用独立端口。接手时以部署记录的实际端口为准，不要直接复用模板端口。网关会覆盖请求中的模型名，切换前检查网关返回的模型名、上游地址和 vLLM 的模型列表。
+**本轮交接状态**　27B-Real 已完成[双卡推理验收](../experiments/fast27_real/README.md)。原生客户端收到工具调用，随后 3 次请求均通过格式验证。DFlash2 提议 301 个 token，接受 135 个。已用仿真头部画面单独检查 SAM3 分割。全程未执行返回代码。两套服务使用独立端口。接手时以部署记录的实际端口为准，不要直接复用模板端口。网关会覆盖请求中的模型名，切换前检查网关返回的模型名、上游地址和 vLLM 的模型列表。
 
 **复测方法**　在固定版 RUA 主仓库中运行。两种探针只解析输出，不进入工具执行或控制会话。官方网关存储请求和回复，请使用已授权的测试图。多视图可重复传入 `--image`。在独立终端设置实际端口和图片变量，先验证身份再发请求。
 
@@ -120,7 +120,7 @@ test -x "$PYTHON_BIN" && test -x "$SAM3_PYTHON" || exit 2
 test -s "$SAM3_CHECKPOINT_PATH"
 export PYTHON_BIN SAM3_PYTHON SAM3_CHECKPOINT_PATH LOG_DIR
 export HOST=127.0.0.1 GW_HOST=127.0.0.1
-export VLLM_PORT=18080 GW_PORT=48710 SAM3_PORT=18300
+export VLLM_PORT="${VLLM_PORT:-18080}" GW_PORT="${GW_PORT:-48710}" SAM3_PORT="${SAM3_PORT:-18300}"
 export START_SAM3=1 SAM3_GPU="$GPU_A" ENABLE_THINKING=false
 export TEMPERATURE=0.35 TOP_P=0.9 MAX_NUM_SEQS=2 MAX_MODEL_LEN=65536
 export NUM_SPECULATIVE_TOKENS=7
@@ -144,16 +144,16 @@ if [ "$SPEC_METHOD" = dflash ]; then test -s "$DRAFT_MODEL/config.json"; fi
 bash examples/eval/start_eval_server.sh
 ```
 
-**验收**　在 GPU 主机第二个终端依次检查 `http://127.0.0.1:18080/v1/models`、`http://127.0.0.1:48710/`、`http://127.0.0.1:18300/health`。网关 GET 只表明进程响应。用存档图片通过原生 Gateway 与工具定义做一次多模态请求，在隔离内核和假 Host 中检查工具名、参数和返回，另做一次 SAM3 实际分割。加速组对照请求前后 vLLM 统计，核实草稿提议有增长，记录接受量及接受率。只看到模型名或端口通不能算加速成功。
+**验收**　在 GPU 主机第二个终端填入本次服务的三个端口，依次检查 `http://127.0.0.1:$VLLM_PORT/v1/models`、`http://127.0.0.1:$GW_PORT/`、`http://127.0.0.1:$SAM3_PORT/health`。网关 GET 只表明进程响应。用存档图片通过原生 Gateway 与工具定义做一次多模态请求，在隔离内核和假 Host 中检查工具名、参数和返回，另做一次 SAM3 实际分割。加速组对照请求前后 vLLM 统计，核实草稿提议有增长，记录接受量及接受率。只看到模型名或端口通不能算加速成功。
 
 **控制端**　在实际运行 Session 的 Linux 主机建立隧道。项目 Mac 上建立的回环端口只对该 Mac 生效。以下模板要求该 Linux 主机能通过自己的授权 SSH 身份访问 GPU 主机。
 
 ```bash
 REMOTE_HOST="${GPU_SSH:?}" REMOTE_PORT="${GPU_SSH_PORT:-22}" \
-GW_PORT=48710 SAM3_PORT=18300 bash examples/eval/connect_remote_server.sh
+GW_PORT="${GW_PORT:?}" SAM3_PORT="${SAM3_PORT:?}" bash examples/eval/connect_remote_server.sh
 ```
 
-在同一控制机的另一个隔离终端设 `RUA_HARNESS_API_BASE=http://127.0.0.1:48710/v1`、`RUA_HARNESS_SAM3_URL=http://127.0.0.1:18300` 和匹配本轮 `SERVED_NAME` 的 `RUA_HARNESS_MODEL`。`Settings` 选择 `api=openai`、`responses=false`、`stream=false`，本地兼容服务只用占位 key。清空 `api_key_file` 并检查同名环境变量，避免误读个人凭据。检查 `PYTHONPATH` 指向新副本的 `harness/src`。禁止指向旧策略服务。
+在同一控制机的另一个隔离终端填入转发端口，设 `RUA_HARNESS_API_BASE=http://127.0.0.1:$GW_PORT/v1`、`RUA_HARNESS_SAM3_URL=http://127.0.0.1:$SAM3_PORT` 和匹配本轮 `SERVED_NAME` 的 `RUA_HARNESS_MODEL`。`Settings` 选择 `api=openai`、`responses=false`、`stream=false`，本地兼容服务只用占位 key。清空 `api_key_file` 并检查同名环境变量，避免误读个人凭据。检查 `PYTHONPATH` 指向新副本的 `harness/src`。禁止指向旧策略服务。
 
 **换模型**　结束当前会话，确认没有待执行动作，保存记录，核对服务 PID 和端口。上游启动器退出时不要假设独立的 SAM3 一定随之退出。只处理自己启动的进程。如需复用同一健康 SAM3，重新核对设备、权重和端口后设 `START_SAM3=0`。重启模型和网关，更换日志目录并重建会话。遇到显存不足先调整容量或分机，保留实际参数，禁止抢占其他服务。
 
@@ -184,4 +184,4 @@ GW_PORT=48710 SAM3_PORT=18300 bash examples/eval/connect_remote_server.sh
 异常和回退 / 录像、时间线与日志位置 / 待确认事项
 ```
 
-**本次交接已验证的范围**　固定版源码可从离线包还原，官方服务脚本已过 Bash 语法检查，内存代理与两套坐标的数值对照已通过。27B-Real 的服务准备和验收方法见第 5 节。仍需完成模型在线验证和现场控制机联调，并核对真实画面、停止能力与实际动作。
+**本次交接已验证的范围**　固定版源码可从离线包还原，官方服务脚本已过 Bash 语法检查，内存代理与两套坐标的数值对照已通过。27B-Real 已通过服务验收，方法见第 5 节。仍需完成现场控制机联调，并核对真实画面、停止能力与实际动作。
