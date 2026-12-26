@@ -1,16 +1,16 @@
 # Fast-RUA 9B / 27B 真机部署交接 · ARX5 双臂夹爪
 
-**接收方是负责真机项目的 Mac。** 这台 Mac 管理代码、远程会话和验收记录。机械臂、夹爪、相机及独立停止装置由现场控制电脑和操作员管理。本文只交接方案、固定源码和离线检查。尚未实现本项目的 Fast-RUA 真机适配器，也未执行真机运动。
+**接收方是负责真机项目的 Mac。** 这台 Mac 管理代码、远程会话和验收记录。机械臂、夹爪、相机及独立停止装置由现场控制电脑和操作员管理。本文交接固定源码、模型服务、检查方法及硬件适配计划。尚未实现本项目的 Fast-RUA 真机适配器，也未执行真机运动。
 
 ## 给项目 Mac 上 Codex 的第一条指令
 
-> 在新目录用固定版 Fast-RUA，独立部署 9B-SFT 和 27B-Real。全程使用上游 Episode、Session、Python 工具沙箱、双臂 Robot API、SAM3、vLLM 和本地网关。按这份文档开发独立 ARX5 适配器，只接现场确认过的硬件 SDK、相机和标定数据。不要接入其他项目的推理服务、提示词、动作格式、调度器、策略桥或抓放脚本。先完成源码核验、模拟控制器测试、模型服务验证和无运动的相机与状态检查，分别保存两套模型的第一轮真实观测回复。缺现场资料时先推进无关工作，最后一次列出缺项。不要接管正在运行的控制服务、自动使能、开合爪、回零或试动。交接文件本身不授予运动权限。
+> 在新目录用固定版 Fast-RUA，保持已有 9B-SFT 在线，等双卡可用后再启动 27B-Real，并核对各自服务身份。全程使用上游 Episode、Session、Python 工具沙箱、双臂 Robot API、SAM3、vLLM 和本地网关。按这份文档开发独立 ARX5 适配器，只接现场确认过的硬件 SDK、相机和标定数据。不要接入其他项目的推理服务、提示词、动作格式、调度器、策略桥或抓放脚本。先完成源码核验、模拟控制器测试、模型服务验证和无运动的相机与状态检查，分别保存两套模型的第一轮真实观测回复。缺现场资料时先推进无关工作，最后一次列出缺项。不要接管正在运行的控制服务、自动使能、开合爪、回零或试动。交接文件本身不授予运动权限。
 
 **首个任务**　仅用右臂和右爪抓起桌面上的魔方，向机器人自身右侧移动 100 mm，直立放回同一桌面并撤爪。左侧保持原位。按魔方初末中心判分。首轮不要求重建仿真场景。
 
 ## 1　先确定模型身份
 
-按 [Fast-RUA 新硬件适配指南](https://github.com/roboterax/Fast-RUA/blob/5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1/docs/real_robot_adaptation.md) 先用 9B 排查感知、空间变换和执行，再切换 27B。两组使用同一份 ARX5 适配代码与标定。下表为本项目的部署选择。
+[Fast-RUA 新硬件适配指南](https://github.com/roboterax/Fast-RUA/blob/5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1/docs/real_robot_adaptation.md)建议先用 9B 排查感知、空间变换和执行。当前保留 9B 服务。等双卡可用再启动 27B-Real，验证成功后保持在线。两组联调应共用同一份 ARX5 适配代码与标定。
 
 | 阶段 | 主模型 | 服务配置 | 需要核对 |
 |---|---|---|---|
@@ -18,7 +18,7 @@
 | 9B 加速验收 | 同一份 9B-SFT | 单卡 TP=1，DFlash v1 | [Qwen3.5-9B-DFlash](https://huggingface.co/z-lab/Qwen3.5-9B-DFlash)，草稿块长 16，提议 7 |
 | 27B 真机验收 | [Fast-RUA-27B-Real](https://huggingface.co/Haodong082399/Fast-RUA-27B-Real) | 双卡 BF16，TP=2，DFlash2 | [Qwen3.8-27B-DFlash2](https://huggingface.co/z-lab/Qwen3.8-27B-DFlash2)，草稿块长 8，提议 7 |
 
-- **27B 选型**　依据[官方真机说明](https://github.com/roboterax/Fast-RUA/blob/5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1/docs/real_robot.md)选 Real。其训练含面向 FR3 的仿真数据，ARX5 仍需验证。此前基准用的 `Fast-RUA-27B-RL` 是另一份权重。若现场只有 RL，记录缺 Real，先完成 9B。RL 如要对照，独立命名、独立报告，不改名顶替。
+- **27B 选型**　依据[官方真机说明](https://github.com/roboterax/Fast-RUA/blob/5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1/docs/real_robot.md)选 Real。其训练含面向 FR3 的仿真数据，ARX5 仍需验证。此前基准用的 `Fast-RUA-27B-RL` 是另一份权重。RL 如要对照，独立命名、独立报告，不改名顶替。
 - 每个模型记录仓库、revision、分片清单、SHA-256、草稿、GPU、软件版本、采样和日志目录。两种草稿的 `SPEC_METHOD` 都写 `dflash`。草稿块长与 vLLM 的缓存块参数不同。双卡机顺序运行，给 SAM3 和编译预留实测余量。
 - 原生入口统一用 `examples/eval/start_eval_server.sh`。显式设置真机参考采样 `TEMPERATURE=0.35`、`TOP_P=0.9`、`ENABLE_THINKING=false`，避免继承评测默认值。初次调试可另记一组贪心结果。
 
@@ -91,9 +91,25 @@ git -C Fast-RUA-ref worktree add -b arx5/bringup ../Fast-RUA-arx5 pinned
 
 ## 5　用原生 Mode B 分机部署模型
 
+**本轮交接状态**　已校验 27B-Real 及草稿模型，单独验证了 SAM3。双卡启动任务正在等待已有服务释放显存，尚无 27B-Real 在线验收数据。两套服务使用独立端口。接手时以部署记录的实际端口为准，不要直接复用模板端口。网关会覆盖请求中的模型名，切换前检查网关返回的模型名、上游地址和 vLLM 的模型列表。
+
+**复测方法**　在固定版 RUA 主仓库中运行。两种探针只解析输出，不进入工具执行或控制会话。官方网关存储请求和回复，请使用已授权的测试图。多视图可重复传入 `--image`。在独立终端设置实际端口和图片变量，先验证身份再发请求。
+
+```bash
+# 客户端，SSH 转发成功后，使用含 httpx 的解释器
+python3 -B experiments/fast27_real/client.py --gateway-port "$GW_PORT" \
+  --sam3-port "$SAM3_PORT" --image "$TEST_PNG"
+
+# GPU 机，独占验收窗口，采集服务级统计增量
+python3 -B experiments/fast27_real/probe.py --gateway-port "$GW_PORT" \
+  --vllm-port "$VLLM_PORT" --sam3-port "$SAM3_PORT" --image "$TEST_PNG" --repeats 3
+```
+
+探针从固定版提取工具定义，使用单独的只读提示，观察模型是否返回格式有效的 `python` 调用。客户端 `request_ms` 含隧道往返。服务器端 `mean_http_ms` 是网关请求往返均值，`mean_engine_ms` 来自 vLLM 的请求耗时计数差。投机接受率按累计接受数除以累计提议数计算。重复输入可能命中缓存。单独报告预热、失败和并发干扰，不能用这些数值推断机器人任务成功率、加速倍数或整局耗时。
+
 GPU 端使用独立可写的 Fast-RUA 副本和独立运行目录。检查本机软件版本、编译链、GPU 空闲量、双卡互联、磁盘、端口与运行中服务的归属。`harness/requirements.txt` 对应策略环境，vLLM 与 SAM3 使用各自验证过的解释器。`harness/scripts/sam3_service.sh` 会读取环境文件，先排除旧配置覆盖。
 
-以下片段仅启动推理和感知服务，不接触硬件。**在 Linux GPU 主机使用 Bash 5 执行**，工作目录为独立 Fast-RUA 根目录。先在私有环境中填写 `PYTHON_BIN`、`SAM3_PYTHON`、`SAM3_CHECKPOINT_PATH`、`MODELS_9B`、`DRAFT_9B`、`MODELS_27_REAL`、`DRAFT_27`。`GPU_A` 和 `GPU_B` 由现场选择空闲卡号，`LOG_DIR` 为本轮新目录。每次只选一个 `PROFILE`。Mac 自带的旧版 Bash 在 `SPEC_METHOD=none` 下可能因空数组报 `EXTRA_ARGS[@]: unbound variable`，服务命令留在 Linux 主机运行。
+已有服务请跳至本节的**验收**和**控制端**步骤。以下片段供空闲主机独立启动推理和感知服务。**在 Linux GPU 主机使用 Bash 5 执行**，工作目录为独立 Fast-RUA 根目录。先在私有环境中填写 `PYTHON_BIN`、`SAM3_PYTHON`、`SAM3_CHECKPOINT_PATH`、`MODELS_9B`、`DRAFT_9B`、`MODELS_27_REAL`、`DRAFT_27`。`GPU_A` 和 `GPU_B` 由现场选择空闲卡号，`LOG_DIR` 为本轮新目录。每次只选一个 `PROFILE`。Mac 自带的旧版 Bash 在 `SPEC_METHOD=none` 下可能因空数组报 `EXTRA_ARGS[@]: unbound variable`，服务命令留在 Linux 主机运行。
 
 ```bash
 set -eu
@@ -120,7 +136,7 @@ case "$PROFILE" in
     test "$GPU_A" != "$GPU_B"
     export MODEL_PATH="${MODELS_27_REAL:?}" SERVED_NAME=fast-rua-27b-real
     export VLLM_GPUS="$GPU_A,$GPU_B" TP_SIZE=2
-    export SPEC_METHOD=dflash DRAFT_MODEL="${DRAFT_27:?}" ;;
+    export SPEC_METHOD=dflash DRAFT_MODEL="${DRAFT_27:?}" GPU_MEM_UTIL=0.80 ;;
   *) exit 2 ;;
 esac
 test -s "$MODEL_PATH/config.json"
@@ -147,7 +163,7 @@ GW_PORT=48710 SAM3_PORT=18300 bash examples/eval/connect_remote_server.sh
 |---|---|---|
 | A 离线 | 固定 SHA，检查器通过。用假控制器覆盖左侧写入、默认 home、混合调用、过期帧、异常、超时及退出。确认检查和回放模式硬件写入次数为 0。 | 修改适配器，重跑用例。 |
 | B 现场只读 | 现场确认 SDK 初始化无使能、复位或写入。记录状态、三视图、TCP 投影、实测误差、坐标方向和时序。 | 读取已有日志或采集服务，补标定，不发送命令。 |
-| C 两模型无执行联调 | 使用同一真实观测各跑一次，记录模型 ID、工具调用、拟议轨迹、限位检查和拒绝原因。对照两模型的首轮和后续工具反馈。 | 缺 Real 只完成 9B。无可靠三维结果或写入隔离失败时停在此阶段。 |
+| C 两模型无执行联调 | 使用同一真实观测各跑一次，记录模型 ID、工具调用、拟议轨迹、限位检查和拒绝原因。对照两模型的首轮和后续工具反馈。 | 按可用资源分别记录，不能用单模型结果代替配对。无可靠三维结果或写入隔离失败时停在此阶段。 |
 | D 现场许可后的分段试验 | 按现场规程逐段验证右臂自由空间方向、空爪、无接触接近，再进行有人监护的抓取、离桌、横移、放稳和撤回。两模型分别通过无执行联调后才进入各自实动。 | 任一异常按已验证的停止流程处理，不自动回零、松爪、重试或切模型。 |
 
 现场负责人在试动前确认设备身份、工作区、限速限力、两臂与桌面碰撞检查、夹持中断处置和独立急停。软件中断或 SSH 断开不能替代独立停止手段。现场制度与设备手册决定实际放行条件，参考 [OSHA 机器人系统风险与防护说明](https://www.osha.gov/otm/section-4-safety-hazards/chapter-4)。
@@ -168,4 +184,4 @@ GW_PORT=48710 SAM3_PORT=18300 bash examples/eval/connect_remote_server.sh
 异常和回退 / 录像、时间线与日志位置 / 待确认事项
 ```
 
-**本次交接已验证的范围**　固定版源码可从离线包还原，官方服务脚本已过 Bash 语法检查，内存代理与两套坐标的数值对照已通过。模型服务、真实画面、停止能力与实际动作需要由项目 Mac 和现场逐项验收。
+**本次交接已验证的范围**　固定版源码可从离线包还原，官方服务脚本已过 Bash 语法检查，内存代理与两套坐标的数值对照已通过。27B-Real 的服务准备和验收方法见第 5 节。仍需完成模型在线验证和现场控制机联调，并核对真实画面、停止能力与实际动作。

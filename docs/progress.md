@@ -2,11 +2,13 @@
 
 通过 `git log -1 -- docs/progress.md` 查询本次交接的提交和时间。每轮工作更新本页，历史记录保留在 Git 中。
 
-## 当前交接 · Fast-RUA 双臂真机部署准备
+## 当前交接 · Fast-RUA-27B-Real 服务准备
 
-[项目 Mac 部署文档](fast_rua_arx5.md)固定 Fast-RUA 原生推理、感知、工具和执行接口，计划先用 9B-SFT，再用 27B-Real。27B-RL 另作对照。双臂代理约定 +X 向机器人右侧。基线 Fast-RUA 为 `5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1`，PyRUA-Lean 为 `fbabc0e341b0aad39cde12dd5c49e34a112846b3`，后者未参与。沿用上游接口，新建独立 ARX5 后端。
+[项目 Mac 部署文档](fast_rua_arx5.md)使用独立的 Fast-RUA 硬件适配方案。保留现有 9B 服务，27B-Real 排队等待双卡。固定 Fast-RUA `5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1`、PyRUA-Lean `fbabc0e341b0aad39cde12dd5c49e34a112846b3`，后者未参与。两卡 RTX PRO 5000 72 GB 均通过 BF16 计算和 P2P 可用性检查。目标配置为 vLLM 0.31.0、TP=2、Qwen3.8-27B-DFlash2、7 个提议 token、温度 0.35、top-p 0.9，关闭 thinking，最大长度 65,536，最大并发 2。
 
-验证使用 `bash scripts/check.sh`、带 NumPy 的 `python3 -I -B scripts/check_fast_arx5.py Fast-RUA --angles` 以及不启动服务的参数检查。固定源码离线还原、工具名、双臂接口、姿态变换和 Linux Bash 5 下的三组服务参数均通过。尚未启动本轮模型服务，未接入设备。下一步准备 27B-Real 权重、核对现场标定并实现只读 Session 和假控制器。下方搬运实验为历史记录，不作为本次执行后端。
+[ModelScope 主权重](https://www.modelscope.cn/models/haodong123/Fast-RUA-27B-Real)版本 `9b832df9b828b8640b0a6c74389e45c576b5313f`。缓存与持久副本均通过 11/11 文件 SHA-256 校验，两分片摘要与 [Hugging Face 固定版本](https://huggingface.co/Haodong082399/Fast-RUA-27B-Real/tree/77f167782d73a411d4f84646ed8eca9b7bcce2b1)一致。索引与 1,184 个 BF16 张量逐项匹配。原生 SAM3 用一张 512×384 的存档仿真图做文本及点提示，均返回覆盖魔方的掩码。只验证接口可用性。
+
+运行 `bash scripts/check.sh` 和 `python -B -m unittest discover -s experiments/fast27_real -v`。9 项探针测试通过。新增[原生客户端检查](../experiments/fast27_real/client.py)和[服务端多模态验收](../experiments/fast27_real/probe.py)。等待任务已验证会在现有服务占用资源时阻止拉起。下一步等待双卡释放，确认模型身份、工具格式及实际投机解码计数。尚无 27B-Real 在线推理结果，无实机操作。ARX5 适配器、只读 Session 和假控制器待实现。
 
 ## 既往记录 · 双臂夹爪
 
