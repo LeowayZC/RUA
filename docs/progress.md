@@ -4,6 +4,10 @@
 
 ## 当前交接 · 双臂夹爪
 
+[右爪搬运魔方](../experiments/cube_sim/README.md)完成 12 局仿真配对。三个固定起点各跑一次，已知位置脚本和带 RGB 定位、几何约束的双臂模型各通过 3/3。模型直接给增量和只加坐标、抓取提示均为 0/3。约束版平均落点平面误差 0.38 mm，平均逻辑时长 12.15 s。采用 AsyncRUA 校正和预测接口、SPAR-9B-RL-RoboDojo 和自定义仿真执行层，未连接实机。
+
+验证使用 `bash scripts/check.sh` 和仿真环境中的 `python -B -m unittest discover -s experiments/cube_sim -v`。11 项单测通过，12 局控制量重放、3 局受约束模型动作复算和 7 条视频解码均通过。结果限于已知尺寸、无遮挡黄色顶面和仿真相机。下一步测朝向、颜色和标定扰动，实际硬件参数仍待确认。
+
 已整理[项目 Mac 接手清单](bimanual_mac_handoff.md)，区分项目 Mac、推理服务器和现场控制电脑的职责。换机后先复核只读访问和双臂格式测试，再核对带采集时刻的真实观测。首轮尚缺现场控制电脑的连接信息，实机模型回复和执行结果均未测。
 
 [双臂离线接口检查](../experiments/bimanual_observation/README.md)已完成。用 `python -B -m unittest discover -s experiments/bimanual_observation -v` 验证，5 项通过。上游单臂预测器不能直接消费双臂字段。优先核对实时观测的时间戳、双臂公共坐标系与夹持中心，按完整回复检查非操作侧。尚无实机推理或抓放成绩。当前仅做协议验证，未运行 Real2Sim。
