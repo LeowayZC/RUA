@@ -2,7 +2,13 @@
 
 通过 `git log -1 -- docs/progress.md` 查询本次交接的提交和时间。每轮工作更新本页，历史记录保留在 Git 中。
 
-## 当前交接 · 双臂夹爪
+## 当前交接 · Fast-RUA 双臂真机部署准备
+
+[项目 Mac 部署文档](fast_rua_arx5.md)固定 Fast-RUA 原生推理、感知、工具和执行接口，计划先用 9B-SFT，再用 27B-Real。27B-RL 另作对照。双臂代理约定 +X 向机器人右侧。基线 Fast-RUA 为 `5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1`，PyRUA-Lean 为 `fbabc0e341b0aad39cde12dd5c49e34a112846b3`，后者未参与。沿用上游接口，新建独立 ARX5 后端。
+
+验证使用 `bash scripts/check.sh`、带 NumPy 的 `python3 -I -B scripts/check_fast_arx5.py Fast-RUA --angles` 以及不启动服务的参数检查。固定源码离线还原、工具名、双臂接口、姿态变换和 Linux Bash 5 下的三组服务参数均通过。尚未启动本轮模型服务，未接入设备。下一步准备 27B-Real 权重、核对现场标定并实现只读 Session 和假控制器。下方搬运实验为历史记录，不作为本次执行后端。
+
+## 既往记录 · 双臂夹爪
 
 [右爪搬运魔方](../experiments/cube_sim/README.md)完成 12 局仿真配对。三个固定起点各跑一次，已知位置脚本和带 RGB 定位、几何约束的双臂模型各通过 3/3。模型直接给增量和只加坐标、抓取提示均为 0/3。约束版平均落点平面误差 0.38 mm，平均逻辑时长 12.15 s。采用 AsyncRUA 校正和预测接口、SPAR-9B-RL-RoboDojo 和自定义仿真执行层，未连接实机。
 
