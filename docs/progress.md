@@ -2,7 +2,26 @@
 
 通过 `git log -1 -- docs/progress.md` 查询本次交接的提交和时间。每轮工作更新本页，历史记录保留在 Git 中。
 
-## 当前交接 · 部署权重统一存放到对象存储
+## 当前交接 · Qwen3.8-27B 训练权重
+
+2026-12-27 核验 [Qwen/Qwen3.8-27B 固定版本](https://huggingface.co/Qwen/Qwen3.8-27B/tree/37561816e66b5b9153b1b64c10968c18c1e6f4a0) 的完整快照。32 个文件共 55,586,107,015 字节，含 18 个权重分片。核对官方 LFS SHA-256 或 Git blob ID，写入后从对象存储另行全量回读。训练权重单独使用 `SHA256SUMS.Qwen3.8-27B`，原部署清单不变。
+
+Transformers 5.17.0 离线加载配置和处理器，在 meta 设备构建模型并核对 1,184 个张量的名称和形状。官方索引包含 1,199 个张量，另有 15 个 MTP 张量，均保留在权重中。本次未运行训练或前向计算。训练前需另行准备数据、算力和输出目录。
+
+在单独的训练终端中设置 `RUA_MODEL_ROOT` 后，从仓库根目录执行以下检查。最后一行只设置当前终端的训练输入路径，供上游 `Fast-RUA/sft/scripts/run_sft_qwen27b.sh` 使用。
+
+```bash
+set -eu
+source scripts/model_paths.sh
+(
+  cd "$RUA_MODEL_ROOT"
+  printf '%s  SHA256SUMS.Qwen3.8-27B\n' 'effc39443ce5adc1be2b9153aeeb15ff86d32674eff9a6a4e0378c6d57c77f3f' | sha256sum -c -
+  sha256sum -c SHA256SUMS.Qwen3.8-27B
+)
+export MODEL_PATH="$QWEN_27B_BASE"
+```
+
+## 既往记录 · 部署权重统一存放到对象存储
 
 2026-12-27 完成 9 套主模型和辅助权重的迁移校验。64 个文件共 196,120,205,156 字节，包含配置、分词器与索引。在挂载目录独占写入 16 KiB，关闭后读回并删除测试对象。随后逐文件对比源端与目标端 SHA-256，再由独立进程按清单重读全量。13 个 safetensors 文件的数据范围、3 份分片索引和 27B-Real 的 1,184 个张量均通过检查。共享来源保留原件。
 
