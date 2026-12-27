@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 # Start from the repository root with the frozen Fast-RUA submodule.
 set -euo pipefail
+if [[ -n ${RUA_MODEL_ROOT:-} ]]; then
+  source scripts/model_paths.sh
+  MODEL_PATH=$MODELS_9B
+  DRAFT_MODEL=$DRAFT_9B
+fi
 : "${MODEL_PATH:?Path to Fast-RUA-9B-SFT}"
 : "${DRAFT_MODEL:?Path to z-lab/Qwen3.5-9B-DFlash}"
+test -s "$MODEL_PATH/config.json"
 test "$(git -C Fast-RUA rev-parse HEAD)" = 5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1
 git -C Fast-RUA diff --quiet HEAD -- serving harness
 test "$(git hash-object "$DRAFT_MODEL/config.json")" = 1978b9d9484d7e336501619874b89717aa207593

@@ -9,6 +9,8 @@
 - 两路 9B 分别使用一张 RTX PRO 5000 72 GB、独立 SAM3 和 vLLM 0.31.0，TP=1、BF16、关闭 thinking。沿用原 LIBERO-PRO 采样参数 temperature 1.0 和 top_p 0.95。对每个 key 和从 1 开始的轮次，将 `key:turn` 的 SHA-256 前 8 位十六进制转成采样种子。同一采样种子仍可能产生不同动作。
 - 在仓库根目录设置本地 `MODEL_PATH`、`DRAFT_MODEL` 和单卡 `CUDA_VISIBLE_DEVICES`，运行 `bash experiments/fast9_libero_pro/serve.sh`。客户端按清单为每一项调用上游 `examples/eval/eval_libero.sh` 的 single 模式。模型服务、仿真依赖、轨迹采集和计时代理需单独准备。服务启动脚本不执行评测。
 
+使用统一权重目录时，设置绝对路径 `RUA_MODEL_ROOT` 并[核对清单](../../docs/fast_rua_arx5.md#统一权重目录)。启动脚本会优先从该目录读取 `Fast-RUA-9B-SFT` 和 `Qwen3.5-9B-DFlash`，覆盖已有的 `MODEL_PATH` 和 `DRAFT_MODEL`。需要指定独立路径时，先取消设置 `RUA_MODEL_ROOT`。
+
 ## 两张卡并行续跑
 
 普通 9B 在第 171 局结束后停止，保留 113 次成功和 58 次失败。加速版切换前完成 84 局，原始记录仍在，剩余 156 局分给两个独立的单卡模型副本。每个副本有自己的 SAM3、推理服务和计时代理。两路都使用 TP=1，每张卡串行执行各自领取的局。仅对比相同任务和初态。并发提高批量评测吞吐量，单局耗时仍按下文计算。

@@ -107,9 +107,27 @@ python3 -B experiments/fast27_real/probe.py --gateway-port "$GW_PORT" \
 
 探针从固定版提取工具定义，使用单独的只读提示，观察模型是否返回格式有效的 `python` 调用。客户端 `request_ms` 含隧道往返。服务器端 `mean_http_ms` 是网关请求往返均值，`mean_engine_ms` 来自 vLLM 的请求耗时计数差。投机接受率按累计接受数除以累计提议数计算。重复输入可能命中缓存。单独报告预热、失败和并发干扰，不能用这些数值推断机器人任务成功率、加速倍数或整局耗时。
 
+### 统一权重目录
+
+在 Linux 端把已挂载的模型根目录设为 `RUA_MODEL_ROOT`，把独立保存的清单摘要设为 `RUA_MANIFEST_SHA256`。在 RUA 仓库根目录运行以下校验。清单每行包含 SHA-256、两个空格和相对路径。先与可信副本比对清单，再读取所有文件。首次迁移、权重版本变更或怀疑存储损坏时执行全量校验。
+
+```bash
+set -eu
+source scripts/model_paths.sh
+(
+  cd "$RUA_MODEL_ROOT"
+  printf '%s  SHA256SUMS\n' "${RUA_MANIFEST_SHA256:?}" | sha256sum -c -
+  sha256sum -c SHA256SUMS
+)
+```
+
+[路径脚本](../scripts/model_paths.sh)导出主模型、草稿、分割模型和 SPAR 路径。9B-SFT 配 9B DFlash，27B-Real 和 27B-RL 配 27B DFlash2。真机使用 `MODELS_27_REAL`，仿真使用 `MODELS_27_RL`。SAM3 代码随环境部署，权重由 `SAM3_CHECKPOINT_PATH` 指向。若需在内存盘预加载，将运行时变量指向校验后的临时副本。不要向模型目录写入日志、编译缓存或服务状态。继续在同一终端进入独立 Fast-RUA 根目录。
+
+### 启动前检查
+
 GPU 端使用独立可写的 Fast-RUA 副本和独立运行目录。检查本机软件版本、编译链、GPU 空闲量、双卡互联、磁盘、端口与运行中服务的归属。`harness/requirements.txt` 对应策略环境，vLLM 与 SAM3 使用各自验证过的解释器。`harness/scripts/sam3_service.sh` 会读取环境文件，先排除旧配置覆盖。
 
-已有服务请跳至本节的**验收**和**控制端**步骤。以下片段供空闲主机独立启动推理和感知服务。**在 Linux GPU 主机使用 Bash 5 执行**，工作目录为独立 Fast-RUA 根目录。先在私有环境中填写 `PYTHON_BIN`、`SAM3_PYTHON`、`SAM3_CHECKPOINT_PATH`、`MODELS_9B`、`DRAFT_9B`、`MODELS_27_REAL`、`DRAFT_27`。`GPU_A` 和 `GPU_B` 由现场选择空闲卡号，`LOG_DIR` 为本轮新目录。每次只选一个 `PROFILE`。Mac 自带的旧版 Bash 在 `SPEC_METHOD=none` 下可能因空数组报 `EXTRA_ARGS[@]: unbound variable`，服务命令留在 Linux 主机运行。
+已有服务请跳至本节的**验收**和**控制端**步骤。以下片段供空闲主机独立启动推理和感知服务。**在 Linux GPU 主机使用 Bash 5 执行**，工作目录为独立 Fast-RUA 根目录。先在私有环境中填写 `PYTHON_BIN` 和 `SAM3_PYTHON`。若未使用上面的路径脚本，还需填写 `SAM3_CHECKPOINT_PATH`、`MODELS_9B`、`DRAFT_9B`、`MODELS_27_REAL` 和 `DRAFT_27`。`GPU_A` 和 `GPU_B` 由现场选择空闲卡号，`LOG_DIR` 为本轮新目录。每次只选一个 `PROFILE`。Mac 自带的旧版 Bash 在 `SPEC_METHOD=none` 下可能因空数组报 `EXTRA_ARGS[@]: unbound variable`，服务命令留在 Linux 主机运行。
 
 ```bash
 set -eu
