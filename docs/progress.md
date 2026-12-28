@@ -2,7 +2,37 @@
 
 通过 `git log -1 -- docs/progress.md` 查询本次交接的提交和时间。每轮工作更新本页，历史记录保留在 Git 中。
 
-## 当前交接 · Qwen3.8-27B 训练权重
+## 当前交接 · LIBERO 四类原子技能与五个模型
+
+2026-12-28 在 `work/libero-atomic-qa` 完成[固定脚本与判分器](../experiments/atomic_libero/README.md)。Fast-RUA 固定于 `5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1`，PyRUA-Lean 固定于 `fbabc0e341b0aad39cde12dd5c49e34a112846b3`。本轮仅使用物理仿真和规则控制，没有调用这两个基线或模型服务。
+
+- 每类 3 个变体，每个变体 3 个有效初态。Pick、Place、Open、Close 各通过 9/9。Place 从已抓稳起算。关微波炉的初态 20 因起始开度不足，按前置条件换为 23。
+- 按实验目录中的命令运行 `run.py`、`verify.py --videos` 与 `episode.py`。36 局共 4,746 个控制步，36 局重放一致，无超时或中断。36 局静止对照及 36 条去除关键证据的合成反例均未通过。四段录像逐帧检查通过。仓库检查使用 `bash scripts/check.sh` 和 `bash scripts/check.sh --vision`。
+- 下表固定五份模型的来源，覆盖 42 个推理相关文件及模型说明，共 130,092,657,494 字节。忽略仓库管理和上传缓存元数据。核对上游 LFS SHA-256 或 Git blob ID、对象存储回读、张量偏移与分片索引。Transformers 5.17.0 离线加载配置、处理器和分词器，在 meta 设备核对张量名称和形状。没有执行模型前向计算。
+
+| 模型 | 路径变量 | 上游版本 | 张量数 |
+| --- | --- | --- | ---: |
+| Fast-RUA-27B-SFT | `MODELS_27_SFT` | [`00c03a17e15d7fc08feee49199fb936a84b1a177`](https://huggingface.co/Haodong082399/Fast-RUA-27B-SFT/tree/00c03a17e15d7fc08feee49199fb936a84b1a177) | 1,184 |
+| Fast-RUA-9B-SFT | `MODELS_9B` | [`fe3303b771c8ffac285607e38e993d57e4840f80`](https://huggingface.co/Haodong082399/Fast-RUA-9B-SFT/tree/fe3303b771c8ffac285607e38e993d57e4840f80) | 760 |
+| SPAR-9B-CPT | `SPAR_CPT` | [`4c2106721e95c90b6a0a512396baf71fedcb15f7`](https://huggingface.co/manyuan97/SPAR-9B-CPT/tree/4c2106721e95c90b6a0a512396baf71fedcb15f7) | 760 |
+| SPAR-9B-CoSFT | `SPAR_COSFT` | [`910300522e370b6189c3f1a0d5868b282689b90c`](https://huggingface.co/manyuan97/SPAR-9B-CoSFT/tree/910300522e370b6189c3f1a0d5868b282689b90c) | 760 |
+| SPAR-9B-RL-LIBERO-Fast | `SPAR_LIBERO` | [`a19d1a20647ebfb1e4577878308d1cddf9f2c649`](https://huggingface.co/manyuan97/SPAR-9B-RL-LIBERO-Fast/tree/a19d1a20647ebfb1e4577878308d1cddf9f2c649) | 760 |
+
+在已设置 `RUA_MODEL_ROOT` 的部署环境，从仓库根目录复核独立清单。原部署清单保持不变。
+
+```bash
+set -eu
+source scripts/model_paths.sh
+(
+    cd "$RUA_MODEL_ROOT"
+    echo '604c6401387ba2f7bdb976c1a248eba53686a6467b87f16a051c7c86d72bd628  SHA256SUMS.atomic5' | sha256sum -c -
+    sha256sum -c SHA256SUMS.atomic5
+)
+```
+
+下一步先冻结独立评测初态与观测接口，再分模型验证工具协议和单次请求计时。开发集成功率只用于回归。模型侧不能获得模拟器真值或固定脚本轨迹。
+
+## 既往记录 · Qwen3.8-27B 训练权重
 
 2026-12-27 核验 [Qwen/Qwen3.8-27B 固定版本](https://huggingface.co/Qwen/Qwen3.8-27B/tree/37561816e66b5b9153b1b64c10968c18c1e6f4a0) 的完整快照。32 个文件共 55,586,107,015 字节，含 18 个权重分片。核对官方 LFS SHA-256 或 Git blob ID，写入后从对象存储另行全量回读。训练权重单独使用 `SHA256SUMS.Qwen3.8-27B`，原部署清单不变。
 
