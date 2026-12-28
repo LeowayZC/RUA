@@ -2,7 +2,15 @@
 
 通过 `git log -1 -- docs/progress.md` 查询本次交接的提交和时间。每轮工作更新本页，历史记录保留在 Git 中。
 
-## 当前交接 · LIBERO 四类原子技能与五个模型
+## 当前交接 · 五模型 LIBERO 原子技能首轮
+
+2026-12-29 在 `work/atomic-180` 完成[闭环评测和复核](../experiments/atomic_libero/MODELS.md)。基于 `70c338f4eeafb9519640c067c5b647a9f6c9e2f5` 的场景和判分器，固定 Fast-RUA `5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1` 和 PyRUA-Lean `fbabc0e341b0aad39cde12dd5c49e34a112846b3`，后者未参与评测。SPAR 版本、权重、仿真条件和异常重跑见实验记录及下方清单。
+
+- 五个模型各 36 局。Fast-RUA-27B-SFT 11/36、9B-SFT 10/36、SPAR RL-LIBERO-Fast 23/36、CoSFT 21/36、CPT 0/36。主表含全部 6,294 次正式返回。一次服务容量中断从相同起点重跑，原始中断记录不计入。
+- 验证使用 `bash scripts/check.sh`、`bash scripts/check.sh --vision`，仿真端执行 `fast_scene.py smoke`、Fast 工具测试、SPAR 原生控制器测试、逐步录像回放及 `audit_models.py --verify-digest`。全部 180 个起点记录与 180 段录像核验通过，模型与仿真服务已释放。原始回复、录像和连接参数保留在私有实验目录。
+- 这是共用开发初态的执行系统对照。后续使用留出初态，另测预抓状态提示与停稳确认对 Place 和 Pick 的影响，保持本轮结果不变。
+
+## 既往记录 · LIBERO 四类原子技能与五个模型
 
 2026-12-28 在 `work/libero-atomic-qa` 完成[固定脚本与判分器](../experiments/atomic_libero/README.md)。Fast-RUA 固定于 `5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1`，PyRUA-Lean 固定于 `fbabc0e341b0aad39cde12dd5c49e34a112846b3`。本轮仅使用物理仿真和规则控制，没有调用这两个基线或模型服务。
 
@@ -30,7 +38,7 @@ source scripts/model_paths.sh
 )
 ```
 
-下一步先冻结独立评测初态与观测接口，再分模型验证工具协议和单次请求计时。开发集成功率只用于回归。模型侧不能获得模拟器真值或固定脚本轨迹。
+当时的计划是先冻结评测初态与观测接口，再分模型验证工具协议和单次请求计时。开发集成功率只用于回归。模型侧不能获得模拟器真值或固定脚本轨迹。
 
 ## 既往记录 · Qwen3.8-27B 训练权重
 

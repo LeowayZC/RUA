@@ -8,7 +8,8 @@ from score import HZ, WINDOW, Scorer
 
 
 class Recorder:
-    def __init__(self, path):
+    def __init__(self, path, policy=None):
+        self.policy = policy
         self.path = path
         self.render = None
         self.writer = None
@@ -29,7 +30,7 @@ class Recorder:
                 "-crf",
                 "17",
                 "-preset",
-                "fast",
+                "veryfast" if self.policy else "fast",
                 "-threads",
                 "4",
                 "-movflags",
@@ -38,6 +39,8 @@ class Recorder:
         )
         t.m.vis.global_.offwidth = 832
         t.m.vis.global_.offheight = 624
+        if self.policy:
+            t.m.vis.quality.offsamples = 0
         self.render = mujoco.Renderer(t.m, 624, 832)
         self.render.scene.flags[mujoco.mjtRndFlag.mjRND_SHADOW] = 0
         self.cam = mujoco.MjvCamera()
@@ -47,6 +50,10 @@ class Recorder:
         self.cam.distance = 0.83 if t.i < 3 else 0.70
         self.cam.azimuth = 143 if t.i < 3 else (-137 if t.i < 6 else 137)
         self.cam.elevation = -28 if t.i < 3 else -23
+        if self.policy and t.i in (5, 8):
+            self.cam.lookat[:] = t.d.xpos[t.target] + [0, 0, 0.05]
+            self.cam.distance = 1.05
+            self.cam.azimuth = 125
         self.opt = mujoco.MjvOption()
         self.opt.geomgroup[0] = 0
         self.frame(t, {**state, "phase": "start"})
@@ -69,11 +76,24 @@ class Recorder:
             self.judge.step(row)
         good = "#69ebbf"
         text(
-            (18, 11), "LIBERO    /    ATOMIC     +     SCRIPTED CONTROL", 15, good, True
+            (18, 11),
+            "LIBERO    /    ATOMIC     +     " + (self.policy or "SCRIPTED CONTROL"),
+            15,
+            good,
+            True,
         )
         text(
             (18, 34),
-            self.skill + "    /    " + ("Orange juice" if t.i < 3 else "Top drawer"),
+            self.skill
+            + "    /    "
+            + (
+                "Orange juice",
+                "Milk",
+                "Ketchup",
+                "Top drawer",
+                "Bottom drawer",
+                "Microwave",
+            )[t.i if t.i < 3 else 3 + t.i % 3],
             29,
             bold=True,
         )
@@ -116,8 +136,11 @@ class Recorder:
             good if self.judge.success else "#ffdd91",
             True,
         )
-        self.writer.append_data(np.asarray(image))
+        self.emit(image)
         self.count += 1
+
+    def emit(self, image):
+        self.writer.append_data(np.asarray(image))
 
     def finish(self, report):
         if self.count != 1 + report["steps"] or self.judge.success != report["success"]:

@@ -14,6 +14,7 @@
 
 ## News
 
+- **[2026-12-29]** [五模型原子技能对照](experiments/atomic_libero/MODELS.md)记录相同初态下的抓取、放置、打开和关闭成功率，以及客户端单次推理时间。
 - **[2026-12-28]** [LIBERO 原子技能](experiments/atomic_libero/README.md)完成四类动作的固定脚本验收，36 个初态通过，36 个静止对照均未触发成功。
 - **[2026-12-26]** [Fast-RUA-27B-Real 推理服务](experiments/fast27_real/README.md)通过双卡验收，实测 vLLM、TP=2、DFlash2 和 SAM3。
 - **[2026-12-26]** [双臂夹爪仿真](experiments/cube_sim/README.md)完成右爪搬运魔方的 12 局对照，比较直接输出、位置提示与几何约束。
@@ -100,9 +101,9 @@ bash scripts/check.sh --vision
 | 模型 | 本仓库的用途 | 单引擎推理配置 |
 | --- | --- | --- |
 | [Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B/tree/37561816e66b5b9153b1b64c10968c18c1e6f4a0) | 训练起点，路径变量 `QWEN_27B_BASE` | — |
-| [Fast-RUA-27B-SFT](https://huggingface.co/Haodong082399/Fast-RUA-27B-SFT) | 原子技能模型对照 | 待评测 |
-| [SPAR-9B-CPT](https://huggingface.co/manyuan97/SPAR-9B-CPT) | 原子技能预训练阶段 | 待评测 |
-| [SPAR-9B-CoSFT](https://huggingface.co/manyuan97/SPAR-9B-CoSFT) | 原子技能监督训练阶段 | 待评测 |
+| [Fast-RUA-27B-SFT](https://huggingface.co/Haodong082399/Fast-RUA-27B-SFT) | 原子技能模型对照 | 双卡 TP=2，无推测解码 |
+| [SPAR-9B-CPT](https://huggingface.co/manyuan97/SPAR-9B-CPT) | 原子技能预训练阶段 | 单卡，同步 Fast JSON |
+| [SPAR-9B-CoSFT](https://huggingface.co/manyuan97/SPAR-9B-CoSFT) | 原子技能监督训练阶段 | 单卡，同步 Fast JSON |
 | [Fast-RUA-27B-Real](https://huggingface.co/Haodong082399/Fast-RUA-27B-Real) | ARX5 接入前的服务验收 | 双卡 TP=2 · [DFlash2](https://huggingface.co/z-lab/Qwen3.8-27B-DFlash2) |
 | [Fast-RUA-27B-RL](https://huggingface.co/Haodong082399/Fast-RUA-27B-RL) | LIBERO-PRO 仿真评测 | 双卡 TP=2 · DFlash2 |
 | [Fast-RUA-9B-SFT](https://huggingface.co/Haodong082399/Fast-RUA-9B-SFT) | LIBERO-PRO 评测与双臂对照方案 | 单卡 TP=1 · [DFlash](https://huggingface.co/z-lab/Qwen3.5-9B-DFlash) |
