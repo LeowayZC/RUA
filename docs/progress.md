@@ -2,7 +2,11 @@
 
 通过 `git log -1 -- docs/progress.md` 查询本次交接的提交和时间。每轮工作更新本页，历史记录保留在 Git 中。
 
-## 当前交接 · 五模型 LIBERO 原子技能首轮
+## 当前交接 · 原子技能原速回放
+
+2026-12-29 基于 `c69953bd3fbd63a5eda517887931f69bb89908e2`，在 `work/atomic-comparison` 完成[四组配对回放与离线报告](../experiments/atomic_libero/MODELS.md#五路原速对比)。使用原有记录，未重跑模型、改动初态或判分。复核 20 段源文件，合成四段 1920×1200、20 Hz 五路对比。按下方原实验使用相同的固定子模块。新增 `compare.py` 和 `compare_report.py`，用 `bash scripts/check.sh`、全帧解码和 Chrome 离线播放复核。原始轨迹、视频和生成的 HTML 仅留在私有工作区。工具额外耗时未计入。后续留出初态结果应单独汇总。
+
+## 既往记录 · 五模型 LIBERO 原子技能首轮
 
 2026-12-29 在 `work/atomic-180` 完成[闭环评测和复核](../experiments/atomic_libero/MODELS.md)。基于 `70c338f4eeafb9519640c067c5b647a9f6c9e2f5` 的场景和判分器，固定 Fast-RUA `5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1` 和 PyRUA-Lean `fbabc0e341b0aad39cde12dd5c49e34a112846b3`，后者未参与评测。SPAR 版本、权重、仿真条件和异常重跑见实验记录及下方清单。
 

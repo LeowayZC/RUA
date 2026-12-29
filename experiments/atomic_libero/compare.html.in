@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>LIBERO 原子技能评测 · 五模型同步回放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#142a3a;font:15px/1.62 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main,header{max-width:1440px;margin:auto;padding:0 3vw}header{padding-top:25px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+header strong{letter-spacing:2px;color:#067667;font-size:14px}a{color:#08685e;text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3vw,40px);margin:16px 0 2px;letter-spacing:-.5px}h2{font-size:24px;margin:34px 0 9px}p,.sub{color:#4e6374}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:22px 0 14px}button{font:inherit;cursor:pointer;background:white;color:inherit;border-radius:9px;border:1px solid #d7e1e6;padding:9px 16px}
+nav button{font-weight:650;flex:1;text-align:left;min-width:max-content}nav button span{opacity:.82;font-size:14px;font-weight:400;margin-left:10px}
+button:hover{background:#edf9f6;border-color:#02776a}nav button[aria-pressed=true]{background:#0e635c;border-color:#0e635c;color:white}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 304px;gap:16px;align-items:start}
+video{display:block;width:100%;aspect-ratio:8/5;background:#081420;border-radius:12px}
+aside,.paper,details{background:white;border:1px solid #dce4e8;border-radius:12px}aside{padding:16px}aside h3{font-size:19px;margin-bottom:6px}aside p{font-size:14px}
+#cuts{margin-top:10px}#cuts button{border:0;border-bottom:1px solid #edf2f4;display:flex;align-items:center;width:100%;justify-content:space-between;padding:10px 0;border-radius:0;text-align:left;font-size:14px}
+#cuts button:hover{padding-left:4px}.good{color:#007765}.bad{color:#ad4b2c}.small,small{font-size:13px;color:#566c7b}
+.controls{display:flex;gap:14px;align-items:center;margin:11px 0;flex-wrap:wrap}.controls button{padding:5px 12px;font-size:14px}
+#comment{background:#eaf4f2;padding:12px;margin-top:14px;border-radius:8px;color:#174f4b}
+.paper{overflow:auto;margin:10px 0}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-size:14px}
+td,th{border-bottom:1px solid #e6ecef;padding:12px 15px}th{background:#eaf0f3;font-weight:600;color:#395363}td:first-child,th:first-child{text-align:left;font-weight:600}
+tr:last-child td{border-bottom:none}tr:hover td{background:#f5fafa}td strong{display:block;font-size:17px}td.best{background:#e6f6f1;color:#066655}
+td.note{text-align:left;font-size:13px;white-space:normal;min-width:230px;max-width:340px}
+details{padding:14px 18px;margin:14px 0}summary{cursor:pointer;font-weight:600}#calls{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#calls button{font-size:13px;padding:4px 9px}select{font:inherit;color:#0b635c;margin:12px 10px 0 0;padding:5px;max-width:100%}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:20px 24px;margin-top:18px}.notes p{font-size:14px}.notes b{display:block;color:#1b4051;margin-bottom:4px}
+footer{margin:18px 0 48px;overflow-wrap:anywhere}
+@media(max-width:1050px){.grid{grid-template-columns:1fr}#cuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px}.notes{grid-template-columns:1fr}}
+@media(max-width:640px){nav button{flex-basis:45%;font-size:14px;padding:9px 6px}nav button span{display:block;margin:0}header{font-size:13px}.controls{gap:8px}h2{font-size:21px}}
+</style>
+<header><strong>RUA　/　LIBERO</strong><a href="#results">查看 180 局总表 ↓</a></header>
+<main><h1>原子技能评测 · 五模型同步回放</h1>
+<p>2026.12.29　 /　双 RTX PRO 5000　 /　36 个配对初态　 /　6,294 次模型请求</p>
+<nav id="tabs" aria-label="选择技能"></nav>
+<div class="grid"><section><video id="movie" playsinline controls preload="auto" aria-label="同一初态的五模型回放"></video>
+<div class="controls"><button id="again">从头播放</button><button id="full">全屏</button><a id="save">保存 MP4 ↓</a><small>1× 原速 · 蓝色为推理，金色为执行 · 提前结束后保持末帧</small></div></section>
+<aside><h3 id="scene"></h3><p id="goal"></p><div id="cuts"></div><small>点选模型，回看结束前 3 秒。</small><p id="comment"></p></aside></div>
+<h2>本局明细</h2><p>合计为模型请求累计时间与 20 Hz 仿真执行时间之和。失败局显示停止时间。未计工具、渲染及编码的额外开销。</p>
+<div class="paper"><table><thead><tr><th>模型</th><th>结果</th><th>请求数</th><th>单次均值</th><th>累计推理</th><th>动作执行</th><th>合计</th><th style="text-align:left">判分证据</th></tr></thead><tbody id="episode"></tbody></table></div>
+<details id="requests"><summary>逐次推理耗时与视频定位</summary><select aria-label="模型" id="model"></select><small>点击第 N 次请求，跳转到对应推理开始帧。</small><div id="calls"></div></details>
+<h2 id="results">全部 180 局</h2><p>每格上行为成功率，下行为成功数 / 总局数与平均单次推理耗时。浅绿色标记本列最高成功率。</p>
+<div class="paper"><table><thead><tr><th>模型</th><th>Pick</th><th>Place</th><th>Open</th><th>Close</th><th>总体</th><th>请求数</th><th>P95</th></tr></thead><tbody id="overall"></tbody></table></div>
+<div class="paper notes">
+<p><b>如何读这轮结果</b>RL-Fast 和 CoSFT 分别成功 23 局和 21 局，18 局共同成功。Fast 9B 的 Pick 成功 8/9。每项只有 9 个开发初态，一局相差 11.11 个百分点。上方四组示例用于观察行为，排名使用全部 180 局。</p>
+<p><b>相同任务与初态</b>每类 3 个变体，每个变体 3 个初态。五个模型共用场景、指令、关节与物体状态及判分器。Place 从确定性预抓结束后起算。每局上限 300 步，需通过连续 10 步的稳定性检查。</p>
+<p><b>执行与计时</b>Fast 使用原生 Python 工具，SPAR 使用同步 Fast JSON。vLLM、BF16、贪心解码，27B 双卡，其余单卡，未启用推测解码。统计全部正式请求从发出到完整响应的时间，按请求加权。每路使用同一原片的主视角。累计等待按 50 ms 取整到帧，片尾保留 1 秒结果。</p>
+<p><b>例外与限制</b>Fast 9B 有一次上下文超限，从同一初态重跑，仅计完整重跑结果。其前 23 局上限 65,536 tokens，后 13 局与 27B 为 262,144，SPAR 为 65,536。跨框架结果包含工具和控制器差异。CPT 回复均可解析，36 局都用尽控制步数。</p>
+</div><footer class="small" id="hash"></footer></main>
+<!--FILMS-->
+<script>
+const data=__DATA__;
+const $=id=>document.getElementById(id), film=$('movie'), sec=v=>v.toFixed(2)+' s', ms=v=>Math.round(v).toLocaleString('en-US')+' ms';
+const notes=[
+'Fast 27B 已夹住并抬高牛奶 182 mm，但最稳窗口位移为 14.25 mm，超过 10 mm。Fast 9B 和 RL-Fast 通过。',
+'橙汁开局已在夹爪中。两版 Fast 都先张爪，27B 最终通过，9B 全局未接触篮底。RL-Fast 最早完成。',
+'四个模型都将抽屉打开至 100%。CoSFT 和 RL-Fast 仅相差约 0.17 秒。CPT 全程没有接触到目标。',
+'炉门初始开度 73.1%。Fast 27B 最早通过。Fast 9B 最后仍有 18.3% 开度，超过判分上限。'];
+const names=['Fast 27B','Fast 9B','SPAR RL-Fast','SPAR CoSFT','SPAR CPT'];
+function cell(tr,str,cls=''){let c=tr.insertCell();c.textContent=str;c.className=cls;return c}
+function btn(parent,text,fn){let b=document.createElement('button');b.textContent=text;b.onclick=fn;parent.append(b);return b}
+function jump(t){film.currentTime=Math.max(0,t);film.playbackRate=1;film.play();film.scrollIntoView({block:'nearest'})}
+let selected,url;
+function calls(){
+ const box=$('calls');box.replaceChildren();
+ selected.items[$('model').selectedIndex].requests.forEach(([t,v],j)=>btn(box,'#'+(j+1)+'　'+ms(v),()=>jump(t)));
+}
+function choose(i){
+ const c=data.clips[i]; selected=c;
+ Array.from($('tabs').children).forEach((b,k)=>b.setAttribute('aria-pressed',i===k));
+ film.pause();if(url)URL.revokeObjectURL(url);
+ const raw=atob($(c.key).textContent.trim()), bytes=new Uint8Array(raw.length);
+ for(let k=0;k<raw.length;k++)bytes[k]=raw.charCodeAt(k);
+ film.src=url=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));film.playbackRate=1;
+ $('save').href=url;$('save').download=c.key+'.mp4';
+ $('scene').textContent=c.title+' · 初态 '+c.key.split('_')[2];
+ $('goal').textContent=c.target+'，并保持稳定。';$('comment').textContent=notes[i];
+ $('hash').textContent='当前任务　'+c.key+'　 /　初态 SHA-256　'+c.start;
+ $('episode').replaceChildren();$('cuts').replaceChildren();
+ c.items.forEach((r,k)=>{
+  const b=btn($('cuts'),names[k],()=>jump(r.end-3)), s=document.createElement('b');
+  s.className=r.ok?'good':'bad';s.textContent=(r.ok?'成功 ':'失败 ')+sec(r.wait+r.control);b.append(s);
+  const tr=$('episode').insertRow();cell(tr,data.models[r.model]);
+  cell(tr,r.ok?'成功':r.reason==='finish'?'提前结束':'步数用尽',s.className);
+  cell(tr,r.requests.length);cell(tr,ms(r.wait*1000/r.requests.length));
+  [r.wait,r.control,r.wait+r.control].forEach(v=>cell(tr,sec(v)));cell(tr,r.evidence,'note');
+ });calls();
+}
+data.order.forEach(m=>{
+ $('model').add(new Option(data.models[m],m));
+ const tr=$('overall').insertRow(),t=data.table[m];cell(tr,data.models[m]);
+ for(const k of ['Pick','Place','Open','Close','All']){
+  const a=t[k],best=Math.max(...data.order.map(x=>data.table[x][k].success));
+  const td=cell(tr,'',best===a.success?'best':''), b=document.createElement('strong');
+  b.textContent=+(100*a.success/a.count).toFixed(2)+'%';td.append(b,a.success+'/'+a.count+' · '+ms(a.mean));
+ }
+ cell(tr,t.All.requests);cell(tr,ms(t.All.p95));
+});
+data.clips.forEach((c,i)=>{
+ let b=btn($('tabs'),c.key.split('_')[0],()=>choose(i)),s=document.createElement('span');
+ s.textContent=['抓牛奶','放橙汁','开抽屉','关微波炉门'][i];b.append(s);
+});
+$('again').onclick=()=>jump(0);$('full').onclick=()=>film.requestFullscreen?film.requestFullscreen():film.webkitEnterFullscreen();
+$('model').onchange=calls;choose(0);
+</script></html>
