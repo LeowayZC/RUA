@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoboTwin · 五模型原子技能评测</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#152e3e;font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1420px;margin:auto;padding:24px 4%}header,.line,.tabs{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid #ccdade;color:#486675;font-size:13px;letter-spacing:1px;padding-bottom:14px}header b{color:#06746b}
+h1{margin:22px 0 2px;font-size:clamp(24px,3vw,35px)}p{color:#536879;margin:5px 0 12px}small{color:#57717f;font-size:13px;display:block;font-weight:400}
+section,.box{background:#fff;padding:22px;border-radius:14px;border:1px solid #dce5ea;margin:16px 0}
+h2{margin:0;font-size:20px}h3{margin:0;font-size:16px}
+#cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:18px 0}
+.box{margin:0;padding:16px 18px}.box strong{display:block;font-size:27px;color:#102d43}progress{width:100%;accent-color:#008475;height:9px}
+button,select{border:1px solid #cfdde2;border-radius:7px;padding:7px 12px;background:white;color:#224457;font:inherit;cursor:pointer}button.active,button:hover{background:#153f52;color:white}
+.tabs{gap:4px} .scroll{overflow:auto;margin:15px 0 4px}table{border-collapse:collapse;white-space:nowrap;width:100%;text-align:right}td,th{padding:12px 13px;border-bottom:1px solid #e5ebef}
+th{background:#f2f6f9;font-size:13px;color:#46606f}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#f7fafc;font-weight:600}
+td:last-child{font-weight:650}td.best{background:#dbf5eb;color:#006555} .yes{color:#00765b}.no{color:#a45332}.hint{font-size:13px}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.play{display:grid;grid-template-columns:1.6fr 1fr;gap:22px;align-items:center}#preview{width:100%;border-radius:9px}#heat td{padding:4px}#heat button{padding:3px 8px;border-radius:4px;min-width:36px;font-size:13px}#heat button.y{background:#d9f2e8;color:#065848}#heat button.n{background:#f5eeeb;color:#914c36}#heat button:hover,#heat button.on{outline:2px solid #155876}video{width:100%;background:#0c2030;border-radius:9px;aspect-ratio:5/3;display:block}#series{display:flex;gap:2px;align-items:flex-end;height:94px;margin:16px 0;border-bottom:1px solid #dce5ea}#series span{flex:1;background:#218b89;border-radius:2px 2px 0 0}#series span:hover{background:#ee974f}#numbers{font:13px/1.7 ui-monospace,monospace;max-height:140px;overflow:auto}
+summary{cursor:pointer;color:#24455a;font-weight:650;margin:8px 0}code{word-break:break-all;color:#455e6b;font-size:12px}#path{padding:16px 0;overflow-wrap:anywhere}
+@media(max-width:900px){#cards{grid-template-columns:repeat(2,1fr)}.play{grid-template-columns:1fr}section{padding:15px}.box{padding:11px}}
+</style>
+<main><header><b>RUA　/　ROBOTWIN 2</b><span id="stamp"></span></header>
+<h1>五模型原子技能评测</h1><p id="status"></p><div id="cards"></div>
+<section id="totals"><h2>总体结果</h2><div class="scroll"><table id="overall"></table></div><small id="joint"></small></section>
+<section><div class="line"><h2>六类技能对比</h2><div class="tabs" id="switch"></div></div>
+<div class="scroll"><table id="matrix"></table></div><small id="note"></small></section>
+<section><div class="line"><h2>逐局结果</h2><div class="tabs"><select id="skill" aria-label="技能"></select><select id="key" aria-label="布局和种子"></select></div><small>点击任一格切换到对应模型与初态</small></div><div class="scroll"><table id="heat"></table></div><small>✓ 通过　× 未通过　· 尚未复核　／　每列为一个布局与种子组合</small></section>
+<section id="review"><div class="line"><h2>同一初态逐局复核</h2></div>
+<p id="instruction"></p><div id="buttons" class="modes"></div>
+<div class="play"><div><img hidden alt="录像末帧" id="preview"><video id="v" controls muted playsinline preload="metadata"></video><div id="path"></div></div>
+<div><h3 id="selected"></h3><p id="detail"></p><small>各轮请求耗时 · 毫秒</small><div id="series"></div><details><summary>每轮耗时明细</summary><div id="numbers"></div></details><code id="identity"></code></div></div>
+<div class="scroll"><table id="caseTable"></table></div><small>本页的逐局结果随技能选项切换。视频按仿真时间 1× 播放，从原子动作的计分起点录到最后一个物理步，片尾停留 1 秒。推理等待未插入视频，请对照右侧耗时。模型只使用原生观测，不接收复核全景。</small></section>
+<section><h2>实验口径</h2>
+<p>同一开发集的 6 类技能，每类 3 个布局或目标 × 3 个合格种子。逐局核对指令、控制序列、关节与物体状态及场景标识，独立重算轨迹判分并解码录像。65 个候选中有 7 个开门超时和 4 个敲击规划失败，均在模型评测前剔除。</p>
+<p>每类仅 9 局，单局影响 11.11 个百分点。成功率含完成评测的失败局。单次耗时按所有返回请求加权，从请求发送到完整回复，含本机 HTTP 开销，排除预热、工具、仿真和录像。Fast 原生日志精度为 0.01 秒。平均轮数按每局决策轮数求均值。工具调用次数与决策轮数分开。</p>
+<p>双卡 RTX PRO 5000，vLLM 0.31.0，BF16，关闭推测解码。Fast 27B 使用 TP=2，其他使用单卡。Fast 原生 RoboTwin 工具与 SAM3，最多 40 轮。三个 SPAR 检查点使用同步双臂动作客户端，沿用联调时的温度 0 和最多 192 个输出 token，最多 45 轮。不同接口每次决策执行的动作量不同。</p>
+<details><summary>判分条件和版本</summary>
+<p>SPAR RL 首次放杯在第 34 轮触发单请求 100 张图的限制。服务容量扩大到 144 张，原样重置后重新执行。中断局的 33 个回复不计入统计，原始记录保留。其余两个 SPAR 检查点从启动即使用 144 张上限。CPT 在 Place 布局 1、seed 100002 的首轮返回无法解析的动作，该局计失败，已返回请求计入耗时。</p><p>判分为 250 Hz，30 秒内达到并稳定保持 0.5 秒。超过判分截止点的原生动作可执行到结束，超时后不能新增成功。Place、Handover、Strike 从统一预抓态开始。</p>
+<ul><li>抓瓶 Pick　指定夹爪双指接触，离桌且抬升至少 50 mm。</li><li>放杯 Place　杯垫支撑、开爪脱离，水平误差 ≤25 mm，高差 &lt;15 mm，倾角 ≤15°。</li><li>开门 Open　夹指接触后，微波炉开度 ≥70%，机身偏移 ≤10 mm。</li><li>按压 Press　弹簧按钮行程跨过 80%，松开回弹至 ≤10%。</li><li>交接 Handover　双爪先共同持有，再由接收爪独立持有，全程不落桌。</li><li>敲击 Strike　持锤时满足锤头下行速度、碰撞冲量与位置要求，击后回抬。</li></ul>
+<code>RUA 64179ab · Fast-RUA 5fcb7f3 · SPAR 2a12a9b · cases SHA-256 4d5a01b5fdb7e697e533252e0c99b4d5ec5b63260d14d0798ce849c2344ba3fe</code></details></section></main>
+<script>
+const data=/*DATA*/,get=id=>document.getElementById(id),models=['f27','f9','rl','cos','cpt'],labels=['Fast 27B SFT','Fast 9B SFT','SPAR RL-Fast','SPAR CoSFT','SPAR CPT'],skills=data.skills,cn=['抓瓶','放杯','开门','按压','交接','敲击'],rows=data.rows,full=rows.length===270,fmt=(x,n=1)=>x.toFixed(n),sum=(a)=>a.reduce((x,y)=>x+y,0),keys=[...new Set(rows.map(r=>r.key))].sort();
+function txt(id,s){get(id).textContent=s}
+function btn(parent,s,f){const b=document.createElement('button');b.textContent=s;b.onclick=f;get(parent).appendChild(b);return b}
+function active(id,n){[...get(id).children].forEach((b,i)=>b.classList.toggle('active',i===n))}
+function options(id,arr){get(id).replaceChildren(...arr.map(([k,v])=>new Option(v,k)))}
+function table(id,h,b){get(id).innerHTML='<thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+b.map(a=>'<tr>'+a.join('')+'</tr>').join('')+'</tbody>'}
+txt('stamp',(full?'全量已复核':'阶段性进度')+'　·　'+data.updated+' 上海时间');
+txt('status',rows.length+' / 270 局已复核　·　'+keys.filter(k=>rows.filter(r=>r.key===k).length===5).length+' / 54 个用例完成五路配对　·　'+sum(rows.map(r=>r.ms.length)).toLocaleString()+' 次模型请求');
+get('cards').innerHTML=models.map((m,i)=>{const a=data.summary[m][''];return '<div class="box"><b>'+labels[i]+'</b><strong>'+(a?fmt(a.pct,2)+'%':'—')+'</strong><small>'+(a?a.ok+' 成功 · '+a.n+' / 54 局':'等待评测')+'</small><progress max="54" value="'+(a?.n||0)+'"></progress></div>'}).join('');
+table('overall',['模型','成功局','成功率','平均单次耗时','平均轮数 / 局','请求次数'],models.map(m=>{let x=data.summary[m][''];return ['<td>'+data.models[m]+'</td>',...(x?[x.ok+' / '+x.n,fmt(x.pct,2)+'%',fmt(x.latency)+' ms',fmt(x.turns,2),x.requests]:Array(5).fill('—')).map(z=>'<td>'+z+'</td>')]}))
+if(full)txt('joint','54 个配对用例中，有 '+keys.filter(k=>rows.some(r=>r.key===k&&r.success)).length+' 个至少有一个模型成功。样本为固定脚本预筛的开发集。')
+const modes=['成功率','单次耗时','平均轮数','请求数'],fields=['pct','latency','turns','requests'];
+function matrix(i){active('switch',i);const field=fields[i],ids=[...skills,''];
+table('matrix',['模型',...cn,'全部'],models.map((m,k)=>['<td>'+labels[k]+'</td>',...ids.map(s=>{
+const a=data.summary[m][s];if(!a)return '<td>—</td>';
+const best=full&&i!==3&&a[field]===(i===0?Math.max:Math.min)(...models.map(x=>data.summary[x][s][field]));
+return '<td class="'+(best?'best':'')+'">'+[fmt(a.pct,2)+'%',fmt(a.latency)+' ms',fmt(a.turns,2),a.requests][i]+'<small>'+[a.ok+' / '+a.n,a.requests+' 次',a.n+' 局',a.n+' 局'][i]+'</small></td>'})]));
+txt('note',full?'高亮标出最高成功率或最低均值。轮数少也可能源于提前结束。':'仅统计已复核局，未完成项以实际分母显示。各模型尚未配齐，不作排名。')}
+modes.forEach((s,i)=>btn('switch',s,()=>matrix(i)));matrix(0);
+let choice=0;
+function heat(){
+const col=keys.filter(k=>k.startsWith(get('skill').value+'_'));
+table('heat',['模型 · '+get('skill').value,...col.map(k=>'V'+k.split('_')[1]+'<small>'+k.split('_')[2]+'</small>')],models.map((m,i)=>['<td>'+labels[i]+'</td>',...col.map((k,j)=>{
+const r=rows.find(y=>y.key===k&&y.name===m);return r?'<td><button class="'+(r.success?'y':'n')+((choice===i&&get('key').value===k)?' on':'')+'" onclick="pick('+i+','+j+')" title="'+r.turns+' 轮">'+(r.success?'✓':'×')+'</button></td>':'<td>·</td>'})]));
+}
+function pick(i,j){choice=i;get('key').selectedIndex=j;show()}
+function show(){const key=get('key').value,a=rows.filter(r=>r.key===key);if(!a.length)return;
+txt('instruction',a[0].text);txt('identity','用例标识 '+a[0].case_id);
+if(!a.some(r=>r.name===models[choice]))choice=models.indexOf(a[0].name);
+get('buttons').replaceChildren();models.forEach((m,i)=>{const b=btn('buttons',labels[i],()=>{choice=i;show()});b.disabled=!a.some(r=>r.name===m);b.style.opacity=b.disabled ? 0.4 : 1});active('buttons',choice);
+const r=a.find(x=>x.name===models[choice]),v=get('v');v.pause();v.removeAttribute('src');v.load();
+const link=(data.remote?data.remote+'/':'')+r.video;v.hidden=!!data.remote;v.style.display=data.remote?'none':'block';txt('path',data.remote?((r.preview?'上图为录像末帧。':'')+'上海服务器完整录像路径　'+link):'');
+if(!data.remote){v.src=link;v.onerror=()=>txt('path','请从保留原目录结构的服务器报告打开录像　'+link)}
+heat();get("preview").hidden=!r.preview;
+if(r.preview)get("preview").src="data:image/jpeg;base64,"+r.preview;
+txt('selected',data.models[r.name]);txt('detail',(r.end==='invalid_action'?'动作格式错误 · ':'')+(r.success?'通过 · '+fmt(r.first/250,2)+' s 达标':'未通过')+'　/　'+r.turns+' 轮　/　单次 '+fmt(sum(r.ms)/r.ms.length)+' ms');
+get('series').innerHTML=r.ms.map((x,i)=>'<span title="第 '+(i+1)+' 轮　'+fmt(x)+' ms" style="height:'+Math.max(2,x/Math.max(...r.ms)*100)+'%"></span>').join('');
+txt('numbers',r.ms.map((x,i)=>(i+1)+'　'+fmt(x)+' ms').join('　·　'));
+table('caseTable',['模型','判定','单次耗时','推理轮数','累计请求耗时','动作调用','仿真时长'],models.flatMap((m,i)=>{let x=a.find(y=>y.name===m);return !x?[]:[['<td>'+labels[i]+'</td>',x.success?'<td class="yes">通过</td>':'<td class="no">未通过</td>',...[fmt(sum(x.ms)/x.ms.length)+' ms',x.turns,fmt(sum(x.ms)/1000,2)+' s',x.actions,fmt(x.steps/250,2)+' s'].map(y=>'<td>'+y+'</td>')]]}))}
+function choose(){options('key',keys.filter(k=>k.startsWith(get('skill').value+'_')).map(k=>[k,'布局 '+k.split('_')[1]+' · seed '+k.split('_')[2]]));show()}
+options('skill',skills.map((s,i)=>[s,cn[i]+' '+s]).filter(x=>keys.some(k=>k.startsWith(x[0]+'_'))));get('skill').onchange=choose;get('key').onchange=show;choose();
+</script></html>

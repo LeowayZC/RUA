@@ -2,7 +2,14 @@
 
 通过 `git log -1 -- docs/progress.md` 查询本次交接的提交和时间。每轮工作更新本页，历史记录保留在 Git 中。
 
-## 当前交接 · RoboTwin 六类原子技能
+## 当前交接 · RoboTwin 五模型 270 局
+
+2026-12-29 基于 `64179ab247cda58bab0375bd5ec4e2eb110d2de9` 在 `work/atomic-rt270` 完成[六类技能全量配对评测](../experiments/atomic_robotwin/MODELS.md)。沿用下方两项固定子模块版本及原五个检查点。54 组初态和指令一致，270 局均复算判分并全量解码录像，合计 7,039 次正式请求。SPAR RL-Fast 21/54、CoSFT 17/54、Fast 9B SFT 9/54、Fast 27B SFT 8/54、SPAR CPT 0/54。
+
+- 一次服务图片容量中断后同初态重跑，一次模型动作解析失败计入失败。服务已释放。验证使用 `bash scripts/check.sh`、`audit270.py --full`、`report270.py`，Chrome 逐项复查 270 个离线预览。录像和内部报告不入库。
+- 这些结果用于固定开发集回归。后续检查 Fast 在 30 秒仿真窗口的动作消耗，以及预抓任务起点下工具反馈是否充分。保留本轮结果不变。
+
+## 既往记录 · RoboTwin 六类原子技能
 
 2026-12-29 基于 `2343412e79336b0e8492003a123afd12d00a90b4`，在 `work/atomic-robotwin` 完成[判分器、固定脚本和双接口联调](../experiments/atomic_robotwin/README.md)。Fast-RUA 固定于 `5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1`，PyRUA-Lean 固定于 `fbabc0e341b0aad39cde12dd5c49e34a112846b3`，后者未运行。
 
