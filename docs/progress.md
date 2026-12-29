@@ -2,7 +2,14 @@
 
 通过 `git log -1 -- docs/progress.md` 查询本次交接的提交和时间。每轮工作更新本页，历史记录保留在 Git 中。
 
-## 当前交接 · RoboTwin 五模型 270 局
+## 当前交接 · Fast-RUA 在 RoboTwin 的失败诊断
+
+2026-12-29，基于 `22903d1a5389a756f182cf287c091747a4a35f66` 在 `work/rt-budget-audit` 完成[双模型配对诊断](../experiments/atomic_robotwin/DIAGNOSIS.md)。沿用下方原始评测的子模块、清单和 SFT 检查点，原始分数未修改。
+
+- 复核 108 局，其中 91 局失败，84 局到达 30 秒。取共同失败的 5 个初态，延至 120 秒后 2/10 通过，均为抓瓶。另做 27 对静止保持和 9 对固定放杯，恢复预抓闭合目标后，固定脚本放杯由 0/9 变为 9/9。相同改动的 6 局模型复测仍为 0/6。
+- 通过 `bash scripts/check.sh`、`audit_budget.py`、`controls()` 复核初态、判分、控制指令及 16 段模型录像和 8 段对照录像。已释放实验服务。私有报告和现场留在实验目录。后续在独立适配版验证预抓、可见预算和接触规划。小样本不足以外推整套成绩。
+
+## 既往记录 · RoboTwin 五模型 270 局
 
 2026-12-29 基于 `64179ab247cda58bab0375bd5ec4e2eb110d2de9` 在 `work/atomic-rt270` 完成[六类技能全量配对评测](../experiments/atomic_robotwin/MODELS.md)。沿用下方两项固定子模块版本及原五个检查点。54 组初态和指令一致，270 局均复算判分并全量解码录像，合计 7,039 次正式请求。SPAR RL-Fast 21/54、CoSFT 17/54、Fast 9B SFT 9/54、Fast 27B SFT 8/54、SPAR CPT 0/54。
 
