@@ -10,6 +10,7 @@ import sys
 import time
 import urllib.request
 
+import atomic_score
 from atomic_score import Judge
 
 MODELS = {
@@ -205,7 +206,7 @@ def run(name, port):
                 )
             elif stats["success"]:
                 fields["end"] = "success"
-            elif stats["steps"] >= 7500:
+            elif stats["steps"] >= atomic_score.LIMIT:
                 fields["end"] = "sim_limit"
             assert all(x > 0 for x in fields["ms"])
             item = dict(

@@ -2,7 +2,14 @@
 
 通过 `git log -1 -- docs/progress.md` 查询本次交接的提交和时间。每轮工作更新本页，历史记录保留在 Git 中。
 
-## 当前交接 · Fast-RUA 在 RoboTwin 的失败诊断
+## 当前交接 · RoboTwin 五模型无仿真时限复评
+
+2026-12-30，基于 `bf58fd6420478bedc040510372ece2a1a8f2b5a6` 在 `work/rt-no-clock` 完成[第二轮 270 局配对复评](../experiments/atomic_robotwin/UNLIMITED.md)。沿用首轮检查点与下方两个固定子模块。取消仿真秒数上限，仅修复 Fast 的 54 局预抓夹爪初始目标。保留原模型轮数与控制步上限。
+
+- 71/270 通过，原轮 55/270。Fast 27B 16/54、9B 15/54，SPAR RL-Fast 23/54、CoSFT 17/54、CPT 0/54。15 局在 30 秒后通过。保留一次动作格式失败与四次长输出。
+- 验证使用 `bash scripts/check.sh`、`unlimited270.py audit270 --full`、`compare_unlimited.py` 及浏览器 270 个预览复核。五路原始轨迹、视频及 HTML 留在私有目录，双卡已释放。后续可单独研究开门、交接和敲击。固定开发集的两轮差异包含轨迹变化。
+
+## 既往记录 · Fast-RUA 在 RoboTwin 的失败诊断
 
 2026-12-29，基于 `22903d1a5389a756f182cf287c091747a4a35f66` 在 `work/rt-budget-audit` 完成[双模型配对诊断](../experiments/atomic_robotwin/DIAGNOSIS.md)。沿用下方原始评测的子模块、清单和 SFT 检查点，原始分数未修改。
 
