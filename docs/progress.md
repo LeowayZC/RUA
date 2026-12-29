@@ -2,7 +2,14 @@
 
 通过 `git log -1 -- docs/progress.md` 查询本次交接的提交和时间。每轮工作更新本页，历史记录保留在 Git 中。
 
-## 当前交接 · 原子技能原速回放
+## 当前交接 · RoboTwin 六类原子技能
+
+2026-12-29 基于 `2343412e79336b0e8492003a123afd12d00a90b4`，在 `work/atomic-robotwin` 完成[判分器、固定脚本和双接口联调](../experiments/atomic_robotwin/README.md)。Fast-RUA 固定于 `5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1`，PyRUA-Lean 固定于 `fbabc0e341b0aad39cde12dd5c49e34a112846b3`，后者未运行。
+
+- Pick、Place、Open、Press、Handover、Strike 共 18 组、54 个合格开发用例。逐例执行重置、静置和判分反例，双客户端观测复核通过。六段独立示例逐帧解码通过。验证用 `bash scripts/check.sh`、`verify_rt.py`、`probe_views.py` 和脚本回放。
+- 五个检查点只在同一抓瓶初态做短测，均返回动作，达到轮次上限时均未完成抓起。后续需单独执行完整五模型配对评测。运行清单、原始数据、回放和 HTML 限私有工作区，测试服务已释放。
+
+## 既往记录 · 原子技能原速回放
 
 2026-12-29 基于 `c69953bd3fbd63a5eda517887931f69bb89908e2`，在 `work/atomic-comparison` 完成[四组配对回放与离线报告](../experiments/atomic_libero/MODELS.md#五路原速对比)。使用原有记录，未重跑模型、改动初态或判分。复核 20 段源文件，合成四段 1920×1200、20 Hz 五路对比。按下方原实验使用相同的固定子模块。新增 `compare.py` 和 `compare_report.py`，用 `bash scripts/check.sh`、全帧解码和 Chrome 离线播放复核。原始轨迹、视频和生成的 HTML 仅留在私有工作区。工具额外耗时未计入。后续留出初态结果应单独汇总。
 

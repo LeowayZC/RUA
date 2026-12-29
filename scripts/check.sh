@@ -8,7 +8,7 @@ if [[ $# -gt 1 || ( $# -eq 1 && "${1:-}" != "--vision" ) ]]; then
 fi
 python3 scripts/check.py
 python3 -I -B scripts/check_fast_arx5.py Fast-RUA
-for suite in codex_bridge experiments/{atomic_libero,bimanual_observation,fast27_real,fast9_libero_pro,hardware_libero_pro,tabletop}; do
+for suite in codex_bridge experiments/{atomic_libero,atomic_robotwin,bimanual_observation,fast27_real,fast9_libero_pro,hardware_libero_pro,tabletop}; do
   python3 -m unittest discover -s "$suite" -v
 done
 if [[ "${1:-}" == "--vision" ]]; then
