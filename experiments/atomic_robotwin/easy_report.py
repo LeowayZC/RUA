@@ -3,7 +3,47 @@
 from hashlib import sha256
 from pathlib import Path
 import sys
+import json
+from html import escape
 from report270 import generate
+
+
+def notes(data, root):
+    if len(data["rows"]) != 180:
+        return ""
+    path = root / "direction.json"
+    if not path.exists():
+        return ""
+    audit = json.loads(path.read_text())
+    eligible = [r for r in audit if r["pass_at"]]
+    disputed = [r for r in eligible if not r["axis_longest"]]
+    assert len(audit) == 54
+    assert sum(x["model"] == "script" and x["axis_longest"] for x in eligible) == 9
+    rows = []
+    for name, model in data["models"].items():
+        x = [r for r in data["rows"] if r["name"] == name]
+        shaken = [r for r in eligible if r["model"] == model]
+        assert sum(r["success"] and r["key"].startswith("Shake_") for r in x) == len(
+            shaken
+        )
+        extra = sum(r["axis_longest"] for r in shaken)
+        adjusted = sum(r["success"] for r in x) - len(shaken) + extra
+        rows.append(
+            f"<tr><td>{escape(model)}</td><td>{len(shaken)}/9</td><td>{extra}/9</td><td>{adjusted}/36</td></tr>"
+        )
+    lines = "".join(
+        f"<li>{escape(r['model'])} · {escape(r['key'])} · 目标 {'XYZ'[r['variant']]} 轴，X、Y、Z 累计行程分别为 {', '.join(str(x) for x in r['travel_m'])} 米。</li>"
+        for r in disputed
+    )
+    failures = "".join(
+        f"<li>{escape(data['models'][r['name']])} · {escape(r['key'])} 动作格式无效，计失败，保留已返回请求的耗时。</li>"
+        for r in data["rows"]
+        if r["end"] == "invalid_action"
+    )
+    return f"""<section><h2>摇晃方向复核</h2>
+    <p>原规则检查指定轴上的四个交替行程。额外统计从计分开始到首次通过，每个物理步三轴位移绝对值各自的总和。9 个固定脚本的指定轴行程均最长。下表仅展示附加这一条件对结果的影响，上方主表仍按原规则计分。</p>
+    <div class="scroll"><table><thead><tr><th>模型</th><th>原摇晃通过数</th><th>其中指定轴最长</th><th>附加条件后总计</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>
+    <h3>需要留意的用例</h3><ul>{lines}{failures}</ul></section>"""
 
 
 def adapt(content, data, root):
@@ -22,7 +62,9 @@ def adapt(content, data, root):
         start = content.index(f"<!-- base {i} -->")
         end = content.index("<!-- end base -->", start) + len("<!-- end base -->")
         content = content[:start] + replacement + content[end:]
-    return content
+    return content.replace(
+        "<section><h2>实验口径</h2>", notes(data, root) + "<section><h2>实验口径</h2>"
+    )
 
 
 if __name__ == "__main__":

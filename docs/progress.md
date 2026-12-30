@@ -2,7 +2,14 @@
 
 通过 `git log -1 -- docs/progress.md` 查询本次交接的提交和时间。每轮工作更新本页，历史记录保留在 Git 中。
 
-## 当前交接 · RoboTwin 追加四项原子技能
+## 当前交接 · RoboTwin 四项原子技能配对实测
+
+2026-12-30，基于 `40ff134b1ea237f88715d9f5ea5ac34b11485c25` 对应的场景与方法，在 `work/rt-easy4-results-mac` 完成[180 局结果与方向复核](../experiments/atomic_robotwin/EASY4.md#五模型实测结果)。两个子模块和模型沿用下方固定版本，运行现场独立于发布目录。
+
+- 五路各 36 局。27B SFT 22、9B SFT 6、RL-Fast 4、CoSFT 2、CPT 0 局成功。CPT 一次动作格式错误按失败计。逐例通过初态核对、计时回查、物理判分重算及录像全帧解码。补充摇晃轴向检查发现两例非目标方向行程更长，原判分未改。
+- 验证使用 `bash scripts/check.sh`、`unlimited270.py audit270 --full`、`easy_direction.py`、`easy_report.py` 与浏览器复核。五模型服务已释放，录像和报告保留在私有工作区。下一步可分析推拉失败中的接触及垂直偏差。
+
+## 既往记录 · RoboTwin 追加四项原子技能
 
 2026-12-30，基于 `e047b84255628e87a57277c87c3482cb2cc29d2b` 在 `work/rt-easy4-mac` 完成[推移、拉移、旋转与摇晃](../experiments/atomic_robotwin/EASY4.md)的固定脚本及双接口验收。Fast-RUA 为 `5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1`，PyRUA-Lean 为 `fbabc0e341b0aad39cde12dd5c49e34a112846b3`，后者未运行。SPAR 与模型版本及推理配置沿用无时限复评。
 

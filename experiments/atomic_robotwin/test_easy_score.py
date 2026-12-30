@@ -70,3 +70,20 @@ class EasyCases(unittest.TestCase):
                         )
                     )
             self.assertEqual(bool(j.first), ok)
+
+
+class Direction(unittest.TestCase):
+    def test_use_path_to_first_pass(self):
+        from easy_direction import inspect
+
+        def item(axis):
+            return dict(
+                variant=axis,
+                initial=dict(p=[0, 0, 0]),
+                first=2,
+                rows=[dict(p=p) for p in ([0.1, 0.01, 0.2], [0, 0, 0], [2, 0, 0])],
+            )
+
+        self.assertEqual(inspect(item(0))["travel_m"], [0.2, 0.02, 0.4])
+        self.assertFalse(inspect(item(0))["axis_longest"])
+        self.assertTrue(inspect(item(2))["axis_longest"])
