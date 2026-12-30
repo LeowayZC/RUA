@@ -2,6 +2,7 @@
 
 from collections import deque
 from math import dist
+from easy_score import PROFILES, setup, update
 
 HZ = 250
 WINDOW = HZ // 2
@@ -9,6 +10,8 @@ LIMIT = HZ * 30
 
 
 def ready(skill, r):
+    if skill in PROFILES:
+        return setup(skill, r)
     if skill == "Pick":
         return r["table"] and not r["contact"]
     if skill == "Place":
@@ -46,7 +49,11 @@ class Judge:
             return bool(self.first)
         s, prev = self.skill, self.previous
         self.previous = r
-        if s == "Pick":
+        if s in PROFILES:
+            valid = update(self, r, prev)
+            if s == "Shake" and valid and not self.first:
+                self.first = self.count
+        elif s == "Pick":
             valid = (
                 r["hold"]
                 and not r["table"]

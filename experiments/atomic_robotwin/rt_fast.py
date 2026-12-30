@@ -8,6 +8,10 @@ from link import Episode
 from world import TASKS
 
 
+if os.getenv("RUA_EASY4") == "1":
+    from easy_score import PROFILES as TASKS
+
+
 class Atomic(sim.TwinSim):
     @property
     def over(self):

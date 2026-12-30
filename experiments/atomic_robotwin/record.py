@@ -15,6 +15,12 @@ def font(n):
 
 
 def metric(t, r):
+    if t.skill in ("Push", "Pull"):
+        return f"Goal error {1000 * r['error']:.1f} mm   /   Grip {int(r['hold'])}   /   Table contact {int(r['table'])}"
+    if t.skill == "Rotate":
+        return f"Object yaw {r['yaw']:.1f} deg   /   Grip {int(r['hold'])}"
+    if t.skill == "Shake":
+        return f"Axis {'XYZ'[t.variant]}   /   Position {r['p'][t.variant] * 1000:.1f} mm   /   Grip {int(r['hold'])}"
     if t.skill == "Pick":
         return f"Lift {(r['p'][2] - t.z0) * 1000:.0f} mm    /    Dual contact {int(r['hold'])}"
     if t.skill == "Place":

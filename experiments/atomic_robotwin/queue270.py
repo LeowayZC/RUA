@@ -30,6 +30,10 @@ TASKS = dict(
 )
 
 
+if os.getenv("RUA_EASY4") == "1":
+    from easy_score import PROFILES as TASKS
+
+
 def read(p):
     return json.loads(p.read_text())
 
@@ -164,7 +168,10 @@ def run(name, port):
     root = Path(os.environ["RUN_ROOT"]).resolve()
     grid = Path(os.environ["RT_PRESETS"])
     cases = read(root / "cases.json")
-    assert cases == read(grid / "cases.json") and len(set(cases.values())) == 54
+    assert (
+        cases == read(grid / "cases.json")
+        and len(set(cases.values())) == len(cases) == len(TASKS) * 9
+    )
     assert (
         hashlib.sha256((root / "cases.json").read_bytes()).hexdigest()
         == os.environ["CASE_SHA"]

@@ -41,7 +41,7 @@ def table(rows):
     }
 
 
-def generate(root, remote=None):
+def generate(root, remote=None, adapt=None):
     rows = read(root / "metrics.json")
     assert len({(r["name"], r["key"]) for r in rows}) == len(rows)
     if remote and os.environ.get("REPORT_FFMPEG"):
@@ -86,6 +86,8 @@ def generate(root, remote=None):
         updated=datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M"),
     )
     content = Path(__file__).with_name("robotwin.html.in").read_text()
+    if adapt:
+        content = adapt(content, data, root)
     page = content.replace(
         "/*DATA*/", json.dumps(data, ensure_ascii=False).replace("<", r"\u003c")
     )

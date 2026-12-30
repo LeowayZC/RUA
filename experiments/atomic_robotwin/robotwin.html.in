@@ -21,7 +21,7 @@ summary{cursor:pointer;color:#24455a;font-weight:650;margin:8px 0}code{word-brea
 <main><header><b>RUA　/　ROBOTWIN 2</b><span id="stamp"></span></header>
 <h1>五模型原子技能评测</h1><p id="status"></p><div id="cards"></div>
 <section id="totals"><h2>总体结果</h2><div class="scroll"><table id="overall"></table></div><small id="joint"></small></section>
-<section><div class="line"><h2>六类技能对比</h2><div class="tabs" id="switch"></div></div>
+<section><div class="line"><h2>技能对比</h2><div class="tabs" id="switch"></div></div>
 <div class="scroll"><table id="matrix"></table></div><small id="note"></small></section>
 <section><div class="line"><h2>逐局结果</h2><div class="tabs"><select id="skill" aria-label="技能"></select><select id="key" aria-label="布局和种子"></select></div><small>点击任一格切换到对应模型与初态</small></div><div class="scroll"><table id="heat"></table></div><small>✓ 通过　× 未通过　· 尚未复核　／　每列为一个布局与种子组合</small></section>
 <section id="review"><div class="line"><h2>同一初态逐局复核</h2></div>
@@ -30,25 +30,25 @@ summary{cursor:pointer;color:#24455a;font-weight:650;margin:8px 0}code{word-brea
 <div><h3 id="selected"></h3><p id="detail"></p><small>各轮请求耗时 · 毫秒</small><div id="series"></div><details><summary>每轮耗时明细</summary><div id="numbers"></div></details><code id="identity"></code></div></div>
 <div class="scroll"><table id="caseTable"></table></div><small>本页的逐局结果随技能选项切换。视频按仿真时间 1× 播放，从原子动作的计分起点录到最后一个物理步，片尾停留 1 秒。推理等待未插入视频，请对照右侧耗时。模型只使用原生观测，不接收复核全景。</small></section>
 <section><h2>实验口径</h2>
-<p>同一开发集的 6 类技能，每类 3 个布局或目标 × 3 个合格种子。逐局核对指令、控制序列、关节与物体状态及场景标识，独立重算轨迹判分并解码录像。65 个候选中有 7 个开门超时和 4 个敲击规划失败，均在模型评测前剔除。</p>
+<!-- base 33 --><p>同一开发集的 6 类技能，每类 3 个布局或目标 × 3 个合格种子。逐局核对指令、控制序列、关节与物体状态及场景标识，独立重算轨迹判分并解码录像。65 个候选中有 7 个开门超时和 4 个敲击规划失败，均在模型评测前剔除。</p><!-- end base -->
 <p>每类仅 9 局，单局影响 11.11 个百分点。成功率含完成评测的失败局。单次耗时按所有返回请求加权，从请求发送到完整回复，含本机 HTTP 开销，排除预热、工具、仿真和录像。Fast 原生日志精度为 0.01 秒。平均轮数按每局决策轮数求均值。工具调用次数与决策轮数分开。</p>
 <p>双卡 RTX PRO 5000，vLLM 0.31.0，BF16，关闭推测解码。Fast 27B 使用 TP=2，其他使用单卡。Fast 原生 RoboTwin 工具与 SAM3，最多 40 轮。三个 SPAR 检查点使用同步双臂动作客户端，沿用联调时的温度 0 和最多 192 个输出 token，最多 45 轮。不同接口每次决策执行的动作量不同。</p>
 <details><summary>判分条件和版本</summary>
-<p>SPAR RL 首次放杯在第 34 轮触发单请求 100 张图的限制。服务容量扩大到 144 张，原样重置后重新执行。中断局的 33 个回复不计入统计，原始记录保留。其余两个 SPAR 检查点从启动即使用 144 张上限。CPT 在 Place 布局 1、seed 100002 的首轮返回无法解析的动作，该局计失败，已返回请求计入耗时。</p><p>判分为 250 Hz，30 秒内达到并稳定保持 0.5 秒。超过判分截止点的原生动作可执行到结束，超时后不能新增成功。Place、Handover、Strike 从统一预抓态开始。</p>
-<ul><li>抓瓶 Pick　指定夹爪双指接触，离桌且抬升至少 50 mm。</li><li>放杯 Place　杯垫支撑、开爪脱离，水平误差 ≤25 mm，高差 &lt;15 mm，倾角 ≤15°。</li><li>开门 Open　夹指接触后，微波炉开度 ≥70%，机身偏移 ≤10 mm。</li><li>按压 Press　弹簧按钮行程跨过 80%，松开回弹至 ≤10%。</li><li>交接 Handover　双爪先共同持有，再由接收爪独立持有，全程不落桌。</li><li>敲击 Strike　持锤时满足锤头下行速度、碰撞冲量与位置要求，击后回抬。</li></ul>
-<code>RUA 64179ab · Fast-RUA 5fcb7f3 · SPAR 2a12a9b · cases SHA-256 4d5a01b5fdb7e697e533252e0c99b4d5ec5b63260d14d0798ce849c2344ba3fe</code></details></section></main>
+<!-- base 37 --><p>SPAR RL 首次放杯在第 34 轮触发单请求 100 张图的限制。服务容量扩大到 144 张，原样重置后重新执行。中断局的 33 个回复不计入统计，原始记录保留。其余两个 SPAR 检查点从启动即使用 144 张上限。CPT 在 Place 布局 1、seed 100002 的首轮返回无法解析的动作，该局计失败，已返回请求计入耗时。</p><p>判分为 250 Hz，30 秒内达到并稳定保持 0.5 秒。超过判分截止点的原生动作可执行到结束，超时后不能新增成功。Place、Handover、Strike 从统一预抓态开始。</p><!-- end base -->
+<!-- base 38 --><ul><li>抓瓶 Pick　指定夹爪双指接触，离桌且抬升至少 50 mm。</li><li>放杯 Place　杯垫支撑、开爪脱离，水平误差 ≤25 mm，高差 &lt;15 mm，倾角 ≤15°。</li><li>开门 Open　夹指接触后，微波炉开度 ≥70%，机身偏移 ≤10 mm。</li><li>按压 Press　弹簧按钮行程跨过 80%，松开回弹至 ≤10%。</li><li>交接 Handover　双爪先共同持有，再由接收爪独立持有，全程不落桌。</li><li>敲击 Strike　持锤时满足锤头下行速度、碰撞冲量与位置要求，击后回抬。</li></ul><!-- end base -->
+<!-- base 39 --><code>RUA 64179ab · Fast-RUA 5fcb7f3 · SPAR 2a12a9b · cases SHA-256 4d5a01b5fdb7e697e533252e0c99b4d5ec5b63260d14d0798ce849c2344ba3fe</code></details></section></main><!-- end base -->
 <script>
-const data=/*DATA*/,get=id=>document.getElementById(id),models=['f27','f9','rl','cos','cpt'],labels=['Fast 27B SFT','Fast 9B SFT','SPAR RL-Fast','SPAR CoSFT','SPAR CPT'],skills=data.skills,cn=['抓瓶','放杯','开门','按压','交接','敲击'],rows=data.rows,full=rows.length===270,fmt=(x,n=1)=>x.toFixed(n),sum=(a)=>a.reduce((x,y)=>x+y,0),keys=[...new Set(rows.map(r=>r.key))].sort();
+const data=/*DATA*/,get=id=>document.getElementById(id),models=['f27','f9','rl','cos','cpt'],labels=['Fast 27B SFT','Fast 9B SFT','SPAR RL-Fast','SPAR CoSFT','SPAR CPT'],skills=data.skills,cn=data.labels || ['抓瓶','放杯','开门','按压','交接','敲击'],nc=9*skills.length,rows=data.rows,full=rows.length===nc*models.length,fmt=(x,n=1)=>x.toFixed(n),sum=(a)=>a.reduce((x,y)=>x+y,0),keys=[...new Set(rows.map(r=>r.key))].sort();
 function txt(id,s){get(id).textContent=s}
 function btn(parent,s,f){const b=document.createElement('button');b.textContent=s;b.onclick=f;get(parent).appendChild(b);return b}
 function active(id,n){[...get(id).children].forEach((b,i)=>b.classList.toggle('active',i===n))}
 function options(id,arr){get(id).replaceChildren(...arr.map(([k,v])=>new Option(v,k)))}
 function table(id,h,b){get(id).innerHTML='<thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+b.map(a=>'<tr>'+a.join('')+'</tr>').join('')+'</tbody>'}
 txt('stamp',(full?'全量已复核':'阶段性进度')+'　·　'+data.updated+' 上海时间');
-txt('status',rows.length+' / 270 局已复核　·　'+keys.filter(k=>rows.filter(r=>r.key===k).length===5).length+' / 54 个用例完成五路配对　·　'+sum(rows.map(r=>r.ms.length)).toLocaleString()+' 次模型请求');
-get('cards').innerHTML=models.map((m,i)=>{const a=data.summary[m][''];return '<div class="box"><b>'+labels[i]+'</b><strong>'+(a?fmt(a.pct,2)+'%':'—')+'</strong><small>'+(a?a.ok+' 成功 · '+a.n+' / 54 局':'等待评测')+'</small><progress max="54" value="'+(a?.n||0)+'"></progress></div>'}).join('');
+txt('status',rows.length+' / ' +nc*models.length+' 局已复核　·　'+keys.filter(k=>rows.filter(r=>r.key===k).length===5).length+' / ' +nc+' 个用例完成五路配对　·　'+sum(rows.map(r=>r.ms.length)).toLocaleString()+' 次模型请求');
+get('cards').innerHTML=models.map((m,i)=>{const a=data.summary[m][''];return '<div class="box"><b>'+labels[i]+'</b><strong>'+(a?fmt(a.pct,2)+'%':'—')+'</strong><small>'+(a?a.ok+' 成功 · '+a.n+' / ' +nc+' 局':'等待评测')+'</small><progress max="'+nc+'" value="'+(a?.n||0)+'"></progress></div>'}).join('');
 table('overall',['模型','成功局','成功率','平均单次耗时','平均轮数 / 局','请求次数'],models.map(m=>{let x=data.summary[m][''];return ['<td>'+data.models[m]+'</td>',...(x?[x.ok+' / '+x.n,fmt(x.pct,2)+'%',fmt(x.latency)+' ms',fmt(x.turns,2),x.requests]:Array(5).fill('—')).map(z=>'<td>'+z+'</td>')]}))
-if(full)txt('joint','54 个配对用例中，有 '+keys.filter(k=>rows.some(r=>r.key===k&&r.success)).length+' 个至少有一个模型成功。样本为固定脚本预筛的开发集。')
+if(full)txt('joint',nc+' 个配对用例中，有 '+keys.filter(k=>rows.some(r=>r.key===k&&r.success)).length+' 个至少有一个模型成功。样本为固定脚本预筛的开发集。')
 const modes=['成功率','单次耗时','平均轮数','请求数'],fields=['pct','latency','turns','requests'];
 function matrix(i){active('switch',i);const field=fields[i],ids=[...skills,''];
 table('matrix',['模型',...cn,'全部'],models.map((m,k)=>['<td>'+labels[k]+'</td>',...ids.map(s=>{

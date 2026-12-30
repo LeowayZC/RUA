@@ -2,7 +2,14 @@
 
 通过 `git log -1 -- docs/progress.md` 查询本次交接的提交和时间。每轮工作更新本页，历史记录保留在 Git 中。
 
-## 当前交接 · RoboTwin 五路同步回放
+## 当前交接 · RoboTwin 追加四项原子技能
+
+2026-12-30，基于 `e047b84255628e87a57277c87c3482cb2cc29d2b` 在 `work/rt-easy4-mac` 完成[推移、拉移、旋转与摇晃](../experiments/atomic_robotwin/EASY4.md)的固定脚本及双接口验收。Fast-RUA 为 `5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1`，PyRUA-Lean 为 `fbabc0e341b0aad39cde12dd5c49e34a112846b3`，后者未运行。SPAR 与模型版本及推理配置沿用无时限复评。
+
+- 45 个不同候选保留 36 个。脚本复跑、逐例静置和判分反例、双接口观测与 27 个预抓等待测试均通过。使用 `bash scripts/check.sh` 和四项脚本验收。模型评测按冻结清单启动，完成后用 `unlimited270.py audit270 --full` 核查 180 局。原始控制、录像和模型输出仅保留于私有目录。
+- 新任务启用 `RUA_EASY4=1`，不修改上游 harness。三项刚体任务使用红色方块。技能从各自的前置条件计分，不能据此评价完整抓取链。
+
+## 既往记录 · RoboTwin 五路同步回放
 
 2026-12-30 基于 `d8ee5a3888fc5f0342af1e5680e0bd77e7e4ed1d` 在 `work/rt-five-replays` 完成[六组同初态回放](../experiments/atomic_robotwin/REPLAY.md)。使用下方复评的模型、版本和 30 个源片，未重跑模型。六段共 35,394 帧、835 个模型请求。时间轴保留推理等待和物理执行，工具额外处理与渲染未计入。
 

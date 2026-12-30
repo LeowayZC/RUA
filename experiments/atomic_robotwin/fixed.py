@@ -17,6 +17,10 @@ def settle(t, n=150):
 
 
 def prepare(t):
+    from easy_scene import PROFILES, preload
+
+    if t.skill in PROFILES:
+        return preload(t)
     a = ArmTag(t.side)
     if t.skill == "Place":
         move(t, "Approach", t.close_gripper(a, pos=0.6))
@@ -53,6 +57,10 @@ def prepare(t):
 
 
 def perform(t):
+    from easy_scene import PROFILES, act
+
+    if t.skill in PROFILES:
+        return act(t)
     a = ArmTag(t.side)
     if t.skill == "Pick":
         move(t, "Grasp bottle", t.grasp_actor(t.obj, arm_tag=a, pre_grasp_dis=0.08))

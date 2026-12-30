@@ -26,6 +26,7 @@ def sample(t, previous=None):
         for a in ("left", "right")
     }
     touches = set()
+    normals = {}
     impact = 0.0
     gap = 99.0
     if t.skill == "Strike":
@@ -43,6 +44,11 @@ def sample(t, previous=None):
         if not hits:
             continue
         touches.add(b)
+        if t.skill in ("Push", "Pull") and b in (fingers["left"] | fingers["right"]):
+            # Normalize to the same body ordering before testing opposed contacts.
+            normals[b] = np.asarray(hits[0].normal) * (
+                1 if c.bodies[0].entity.per_scene_id in names else -1
+            )
         if t.skill == "Strike" and b == t.block.get_name():
             for pt in hits:
                 gap = min(gap, dist(head, pt.position))
@@ -83,6 +89,21 @@ def sample(t, previous=None):
             speed=(previous["head"][2] - head[2]) * 250 if previous else 0.0,
             hit=t.block.get_name() in touches,
         )
+    if t.skill in ("Push", "Pull", "Rotate", "Shake"):
+        rot = direction(pos.q)
+        row.update(variant=t.variant)
+        if t.skill in ("Push", "Pull"):
+            row["pinch"] = any(
+                pair <= normals.keys()
+                and float(np.dot(*(normals[f] for f in pair))) < -0.5
+                for pair in fingers.values()
+            )
+            row.update(goal=t.goal, error=dist(p[:2], t.goal), up=float(rot[2, 2]))
+        if t.skill == "Rotate":
+            row.update(
+                yaw=float(np.degrees(np.arctan2(rot[1, 0], rot[0, 0]))),
+                up=float(rot[2, 2]),
+            )
     return row
 
 

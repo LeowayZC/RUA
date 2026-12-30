@@ -108,7 +108,7 @@ def validate(root, name, key, identity, binary, full=False):
 
 def collect(root, binary, full=False):
     cases = read(root / "cases.json")
-    assert len(set(cases.values())) == len(cases) == 54
+    assert len(set(cases.values())) == len(cases) == len(TASKS) * 9
     assert all(sum(k.startswith(s + "_") for k in cases) == 9 for s in TASKS)
     pairs = {}
     rows = []
@@ -155,5 +155,5 @@ if __name__ == "__main__":
     rows = collect(a.root, a.ffmpeg, a.full)
     write(a.root / "metrics.json", rows)
     print("AUDITED", len(rows))
-    if a.full and len(rows) != 270:
+    if a.full and len(rows) != len(TASKS) * 9 * len(MODELS):
         raise RuntimeError("incomplete")
