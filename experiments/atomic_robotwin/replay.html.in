@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoboTwin · 五模型原速对比</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f7f8;color:#102939;font:15px/1.55 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums;margin:0}
+main{max-width:1500px;margin:0 auto;padding:18px 3vw 52px}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #cddade;padding-bottom:10px;color:#506876}header b{letter-spacing:1.6px;color:#04775f;font-size:13px}
+h1{font-size:clamp(24px,2vw,32px);margin:16px 0 10px;font-weight:650}h2{font-size:19px;margin:0 0 10px}
+nav{gap:6px;margin:12px 0 20px}button,a{font:inherit;cursor:pointer;color:inherit;text-decoration:none;border:1px solid #d7e2e7;padding:7px 12px;background:white;border-radius:8px}button:hover,a:hover{border-color:#028270}button.active{background:#0b3746;color:white}button:focus-visible,a:focus-visible{outline:3px solid #00ad94}
+section{background:white;border:1px solid #d8e4e8;border-radius:15px;padding:17px 20px;margin-top:14px}article{display:grid;grid-template-columns:minmax(0,1fr) 320px;align-items:start;gap:16px}aside{display:grid;gap:7px}aside button{width:100%;text-align:left;padding:9px 13px}aside b{font-size:15px}aside .row{justify-content:space-between;gap:5px}
+em{color:#03775e;font-style:normal;font-weight:650}em.fail{color:#a53a2f}small,p{color:#55707e}small{font-size:13px}p{margin:5px 0 12px}
+video{display:block;width:100%;max-height:73vh;border-radius:12px;background:#091621;aspect-ratio:40/27}video[hidden],a[hidden],p[hidden]{display:none}#control{margin-top:10px}#clock{margin-left:auto}#scene{justify-content:space-between;margin-bottom:10px}#scene h2{margin:0}#status{padding:28px;background:#e9eff2}
+.track{display:block;width:100%;height:6px;background:#e9eef1;border-radius:3px;margin:6px 0}.track i{display:block;float:left;height:6px;background:#3da8de}.track .act{background:#e9ac46}
+.scroll{overflow:auto}table{border-collapse:collapse;white-space:nowrap;text-align:right;width:100%}th,td{padding:9px 12px;border-bottom:1px solid #e8eef1}th{color:#4c6d80;font-size:13px;background:#f1f5f7}th:first-child,td:first-child{text-align:left}
+#rounds{display:flex;flex-wrap:wrap;gap:5px;padding:8px 0}#rounds button{padding:5px 9px;font-size:13px}#rounds button.active{background:#077768}#detail{min-height:22px;color:#234654}
+@media(max-width:940px){article{grid-template-columns:1fr}main{padding:12px}aside{grid-template-columns:1fr 1fr}aside>small,aside>strong{grid-column:1/-1}button,a{padding:6px 9px}section{padding:13px}aside .row{font-size:13px}aside b{font-size:13px}}@media(max-width:600px){aside{grid-template-columns:1fr}nav button{flex:1 0 28%;font-size:13px}}
+</style>
+<main><header><b>RUA   /   ROBOTWIN</b><span>无仿真时限复评　·　25 fps　·　1×</span></header>
+<h1>五模型原子技能同步回放</h1>
+<nav id="tasks"></nav>
+<div class="row" id="scene"><h2 id="title"></h2><small id="condition"></small></div>
+<article><div><video id="player" controls muted playsinline preload="metadata"></video><p id="status" hidden></p>
+<div class="row" id="control"><button id="restart">从头播放</button><button id="back">退 5 秒</button><a id="link">单独打开 MP4</a><b id="clock"></b></div></div>
+<aside id="cards"></aside></article>
+<section><h2>逐轮查看</h2><div id="models" class="row"></div>
+<p id="hint">点击轮次跳到该次推理。蓝色表示等待回复，金色表示动作执行。动作栏列出该轮记录，画面按实际物体状态更新。</p>
+<div id="rounds"></div><div id="detail"></div></section>
+<section><h2>同一初态下的结果</h2><div class="scroll"><table><thead><tr><th>模型</th><th>判定</th><th>轮数</th><th>单次均值</th><th>累计推理</th><th>动作执行</th><th>结束时间</th></tr></thead><tbody id="table"></tbody></table></div>
+<p id="id"></p></section>
+<section><h2>如何读这段回放</h2><p>每组从同一任务指令、布局、seed、预抓序列和物理初态开始。优先展示组内至少一个模型成功、五路均有完整动作记录的用例。样例用于观察动作差异，不能代表全量成功率。</p>
+<p>五路同时起步。回放总时长按各模型实际请求耗时与 250 Hz 物理执行时长相加，排除初始化、工具额外处理、渲染和录像开销。请求期间保持上一帧，先结束的模型停在末帧。右下角白线标出当前进度。颜色表示各路所处阶段。</p>
+<p>SPAR 使用请求发出时记录的物理步号。Fast 使用请求日志、录像时间戳和每轮控制步前后变化对齐，物理画面精度为 40 ms。相关工具名按轮次列出，工具内部各操作未单独计时。所有模型均使用原先的动作与轮数上限，稳定性判分窗口为 0.5 秒。</p></section></main>
+<script>
+const data=/*PAYLOAD*/, el=id=>document.getElementById(id), video=el('player'), $=(id,t)=>el(id).textContent=t;
+const names=data.names,tasks=data.tasks,abbr=['Fast 27B','Fast 9B','RL-Fast','CoSFT','CPT'],cn=['抓瓶','放杯','开门','按压','交接','敲击'];
+let a,model=0,round=-1;
+function btn(id,text,fn){const x=document.createElement('button');x.textContent=text;x.onclick=fn;el(id).appendChild(x);return x}
+function mark(id,k){Array.from(el(id).children).forEach((x,i)=>x.classList.toggle('active',i===k))}
+function sec(x){return x.toFixed(2)+' s'}
+function seek(t){if(!a.video)return;video.currentTime=Math.max(0,t);video.playbackRate=1;video.play().catch(()=>{})}
+function label(r){return r.success?'成功':({turn_limit:'轮次用尽',episode_over:'步数用尽',finish:'提前结束'}[r.end]||'未通过')}
+function detail(j){
+ const r=a.rows[model];round=j;mark('rounds',j);
+ const tools=r.calls[j].tools.join(' → ')||'无工具记录';
+ $('detail','第 '+(j+1)+' 轮　'+sec(r.jumps[j])+' 开始　·　推理 '+r.ms[j].toFixed(0)+' ms　·　'+(model<2?'工具':'动作指令')+' '+tools+'　·　轮末状态 '+r.snapshot[j+1]);
+}
+function selectModel(i){
+ model=i;mark('models',i);el('rounds').replaceChildren();
+ a.rows[i].jumps.forEach((t,j)=>btn('rounds',String(j+1).padStart(2,'0'),()=>{detail(j);seek(t)}));round=-1;update()
+}
+function update(){
+ let t=video.currentTime||0;$('clock',a.video?sec(t):'');
+ let r=a.rows[model],j=r.jumps.filter(x=>x<=t+.001).length-1;j=Math.max(j,0);
+ if(round!==j)detail(j)
+}
+function show(i){
+ video.pause();a=tasks[i];let [skill,layout,seed]=a.key.split('_');
+ mark('tasks',i);$('title',a.title+'　·　'+skill);$('condition','布局 '+layout+'　/　seed '+seed+'　/　'+a.rule);
+ $('id','配对初态 ID　'+a.rows[0].case_id.slice(0,16)+'…　·　'+a.rows[0].text);
+ history.replaceState(null,'','#'+skill);
+ video.hidden=!a.video;el('link').hidden=!a.video;el('status').hidden=a.video;el('restart').disabled=el('back').disabled=!a.video;
+ if(a.video){video.poster=a.poster;video.src=el('link').href=a.key+'.mp4';video.playbackRate=1}else{video.removeAttribute('src');$('status','此组视频尚未就绪。可先查看逐轮计时和判分记录。')}
+ video.load();let max=Math.max(...a.rows.map(x=>x.elapsed));
+ el('cards').innerHTML='<strong>各路结束时间</strong><small>点击模型回看结束前 6 秒</small>';el('table').replaceChildren();
+ a.rows.forEach((r,k)=>{
+  let b=btn('cards','',()=>{selectModel(k);seek(r.elapsed-6)});
+  let result='<em class="'+(r.success?'':'fail')+'">'+label(r)+'</em>';
+  b.innerHTML='<span class="row"><b>'+abbr[k]+'</b>'+result+'<b>'+sec(r.elapsed)+'</b></span><span class="track"><i style="width:'+100*r.infer/max+'%"></i><i class="act" style="width:'+100*r.exec/max+'%"></i></span><small>推理 '+sec(r.infer)+'　执行 '+sec(r.exec)+'</small>';
+  const tr=el('table').insertRow();[names[k],result,r.turns,(r.infer*1000/r.turns).toFixed(0)+' ms',sec(r.infer),sec(r.exec),sec(r.elapsed)].forEach(x=>tr.insertCell().innerHTML=x)
+ });selectModel(0)
+}
+video.ontimeupdate=update;el('restart').onclick=()=>seek(0);el('back').onclick=()=>seek(video.currentTime-5);
+abbr.forEach((x,i)=>btn('models',x,()=>selectModel(i)));
+tasks.forEach((t,i)=>btn('tasks',cn[i]+'  '+t.key.split('_')[0],()=>show(i)));
+show(Math.max(0,tasks.findIndex(t=>t.key.split('_')[0]===location.hash.slice(1))))
+</script></html>

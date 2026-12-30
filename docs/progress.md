@@ -2,7 +2,13 @@
 
 通过 `git log -1 -- docs/progress.md` 查询本次交接的提交和时间。每轮工作更新本页，历史记录保留在 Git 中。
 
-## 当前交接 · RoboTwin 五模型无仿真时限复评
+## 当前交接 · RoboTwin 五路同步回放
+
+2026-12-30 基于 `d8ee5a3888fc5f0342af1e5680e0bd77e7e4ed1d` 在 `work/rt-five-replays` 完成[六组同初态回放](../experiments/atomic_robotwin/REPLAY.md)。使用下方复评的模型、版本和 30 个源片，未重跑模型。六段共 35,394 帧、835 个模型请求。时间轴保留推理等待和物理执行，工具额外处理与渲染未计入。
+
+- 使用 `bash scripts/check.sh`、`paired_replay.py` 和 `replay_report.py` 核验初态、时间轴、判分和解码，在浏览器验证六组切换、模型定位和逐轮跳转。成片与报告仅存私有工作区，首页需与六段视频放在同一目录。示例经过挑选，整体指标请使用下方完整复评。
+
+## 既往记录 · RoboTwin 五模型无仿真时限复评
 
 2026-12-30，基于 `bf58fd6420478bedc040510372ece2a1a8f2b5a6` 在 `work/rt-no-clock` 完成[第二轮 270 局配对复评](../experiments/atomic_robotwin/UNLIMITED.md)。沿用首轮检查点与下方两个固定子模块。取消仿真秒数上限，仅修复 Fast 的 54 局预抓夹爪初始目标。保留原模型轮数与控制步上限。
 
