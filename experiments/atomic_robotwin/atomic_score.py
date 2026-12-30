@@ -2,6 +2,7 @@
 
 from collections import deque
 from math import dist
+import tools_score
 from easy_score import PROFILES, setup, update
 
 HZ = 250
@@ -10,6 +11,8 @@ LIMIT = HZ * 30
 
 
 def ready(skill, r):
+    if skill in tools_score.PROFILES:
+        return tools_score.ready(skill, r)
     if skill in PROFILES:
         return setup(skill, r)
     if skill == "Pick":
@@ -49,7 +52,13 @@ class Judge:
             return bool(self.first)
         s, prev = self.skill, self.previous
         self.previous = r
-        if s in PROFILES:
+        if s in tools_score.PROFILES:
+            valid = tools_score.update(self, r, prev)
+            if s == "Scan":
+                if valid and not self.broken and not self.first:
+                    self.first = self.count
+                return bool(self.first)
+        elif s in PROFILES:
             valid = update(self, r, prev)
             if s == "Shake" and valid and not self.first:
                 self.first = self.count

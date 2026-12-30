@@ -2,7 +2,14 @@
 
 通过 `git log -1 -- docs/progress.md` 查询本次交接的提交和时间。每轮工作更新本页，历史记录保留在 Git 中。
 
-## 当前交接 · RoboTwin 四项原子技能配对实测
+## 当前交接 · RoboTwin 五项工具使用配对实测
+
+2026-12-31，基于 `3c063985a35853052684224fd96c1e049b231d41` 在 `work/rt-tools5-mac` 完成[倾倒、扫码、接取、舀取和浸入](../experiments/atomic_robotwin/TOOLS5.md)。Fast-RUA 为 `5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1`，PyRUA-Lean 为 `fbabc0e341b0aad39cde12dd5c49e34a112846b3`（未运行）。SPAR 2a12a9b，模型与部署沿用无时限复评。
+
+- 通过 `RUA_TOOLS5=1` 启用五项场景。45 个初态逐例固定脚本复跑、静置、反例、双接口观测与预抓等待通过。五路各 45 局，Fast 27B SFT 成功 2 局，RL-Fast、CoSFT 各 1 局，Fast 9B SFT 和 CPT 各 0 局。CPT 两次动作格式错误计失败。全量核验 225 局配对、判分、8,851 次请求与录像，双卡已释放。
+- 验证使用 `bash scripts/check.sh`、`unlimited270.py audit270 --full`、`tools_stages.py`、`tools_report.py` 及浏览器逐局切换。原始数据和 HTML 仅保留在私有工作区。三项用离散颗粒，浸入仅测几何。优先诊断出料区对准、浸入深度和扫码停留。
+
+## 既往记录 · RoboTwin 四项原子技能配对实测
 
 2026-12-30，基于 `40ff134b1ea237f88715d9f5ea5ac34b11485c25` 对应的场景与方法，在 `work/rt-easy4-results-mac` 完成[180 局结果与方向复核](../experiments/atomic_robotwin/EASY4.md#五模型实测结果)。两个子模块和模型沿用下方固定版本，运行现场独立于发布目录。
 

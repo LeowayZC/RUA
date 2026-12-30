@@ -17,6 +17,12 @@ def settle(t, n=150):
 
 
 def prepare(t):
+    from tools_score import PROFILES as TOOL_TASKS
+
+    if t.skill in TOOL_TASKS:
+        from tools_scene import preload
+
+        return preload(t)
     from easy_scene import PROFILES, preload
 
     if t.skill in PROFILES:
@@ -57,6 +63,12 @@ def prepare(t):
 
 
 def perform(t):
+    from tools_score import PROFILES as TOOL_TASKS
+
+    if t.skill in TOOL_TASKS:
+        from tools_scene import act
+
+        return act(t)
     from easy_scene import PROFILES, act
 
     if t.skill in PROFILES:

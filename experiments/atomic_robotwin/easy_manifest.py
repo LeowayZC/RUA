@@ -1,8 +1,13 @@
-"""Build the shared manifest in a fresh output folder after checking all four skills."""
+"""Build the shared manifest in a fresh output folder after checking all selected skills."""
 
 from pathlib import Path
 import json, hashlib
-from easy_score import PROFILES
+import os
+
+if os.getenv("RUA_TOOLS5") == "1":
+    from tools_score import PROFILES
+else:
+    from easy_score import PROFILES
 
 
 def freeze():
@@ -28,7 +33,7 @@ def freeze():
                 )
                 assert ref["first"] and check["first"]
                 cases[label] = valid[label]
-    assert len(set(cases.values())) == len(cases) == 36
+    assert len(set(cases.values())) == len(cases) == 9 * len(PROFILES)
     body = json.dumps(cases, indent=2).encode()
     for path in (P / "cases.json", Path("batch/cases.json")):
         if not path.exists():

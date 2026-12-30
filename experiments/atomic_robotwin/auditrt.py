@@ -104,6 +104,10 @@ def sample(t, previous=None):
                 yaw=float(np.degrees(np.arctan2(rot[1, 0], rot[0, 0]))),
                 up=float(rot[2, 2]),
             )
+    if t.skill in ("Scoop", "Scan", "Dip", "Pour", "Fill"):
+        from tools_scene import instrument
+
+        instrument(t, row)
     return row
 
 

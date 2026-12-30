@@ -9,7 +9,11 @@ from atomic_score import Judge
 from capture270 import retain_planners
 from easy_grid import qualify
 from link import Episode
-from easy_score import PROFILES
+
+if os.getenv("RUA_TOOLS5") == "1":
+    from tools_score import PROFILES
+else:
+    from easy_score import PROFILES
 
 
 def check(out, key):
@@ -21,6 +25,11 @@ def check(out, key):
     for row in item["rows"]:
         truth.step(row)
         changes = {
+            "Pour": dict(mouth=[]),
+            "Fill": dict(under=False),
+            "Scoop": dict(kept=[]),
+            "Dip": dict(inside=False),
+            "Scan": dict(decoded=None),
             "Push": dict(pinch=True),
             "Pull": dict(pinch=False),
             "Rotate": dict(yaw=2 * item["initial"].get("yaw", 0) - row.get("yaw", 0)),

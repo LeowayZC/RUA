@@ -7,7 +7,11 @@ from capture270 import retain_planners
 from rt_fast import Atomic
 from rt_spar import upstream
 from restore_hold import restore
-from easy_score import PROFILES
+
+if os.getenv("RUA_TOOLS5") == "1":
+    from tools_score import PROFILES
+else:
+    from easy_score import PROFILES
 from grip_probe import Link
 from rua_harness.motion.driver import Driver
 from rua_harness.benches.robotwin.rig import rig_for

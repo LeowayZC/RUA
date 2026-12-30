@@ -30,7 +30,9 @@ TASKS = dict(
 )
 
 
-if os.getenv("RUA_EASY4") == "1":
+if os.getenv("RUA_TOOLS5") == "1":
+    from tools_score import PROFILES as TASKS
+elif os.getenv("RUA_EASY4") == "1":
     from easy_score import PROFILES as TASKS
 
 

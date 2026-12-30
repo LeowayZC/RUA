@@ -48,7 +48,15 @@ def button(t):
 def make(skill, seed, variant=0, out="."):
     from easy_scene import PROFILES, scene
 
-    task = PROFILES[skill] if skill in PROFILES else TASKS[skill]
+    from tools_score import PROFILES as TOOL_TASKS
+
+    task = (
+        TOOL_TASKS[skill]
+        if skill in TOOL_TASKS
+        else PROFILES[skill]
+        if skill in PROFILES
+        else TASKS[skill]
+    )
     if variant not in range(3):
         raise ValueError(variant)
     cls = getattr(importlib.import_module("envs." + task), task)
@@ -78,6 +86,10 @@ def make(skill, seed, variant=0, out="."):
         cam(**kw)
 
     def layout():
+        if skill in TOOL_TASKS:
+            from tools_scene import layout as tools_layout
+
+            return tools_layout(t, skill, variant)
         if skill in PROFILES:
             return scene(t, skill, variant, actors)
         actors()
@@ -132,7 +144,7 @@ def make(skill, seed, variant=0, out="."):
     t.setup_demo(seed=seed, now_ep_num=0, **cfg)
     t.skill, t.variant, t.seed = skill, variant, seed
     t.phase = "Reset"
-    if skill in PROFILES:
+    if skill in PROFILES or skill in TOOL_TASKS:
         t.side = "left" if t.obj.get_pose().p[0] < 0 else "right"
         t.set_instruction(instruction=t.text)
         return t

@@ -15,6 +15,18 @@ def font(n):
 
 
 def metric(t, r):
+    if t.skill == "Scan":
+        if r["decoded"] is not None:
+            t.last_read = r["decoded"]
+        return f"Range {1000 * r['range']:.0f} mm   /   Alignment {int(r['aligned'])}   /   Last read {getattr(t, 'last_read', '--')}"
+    if t.skill == "Dip":
+        return f"Inside {int(r['inside'])}   /   Depth {max(0, r['depth']) * 1000:.0f} mm   /   Target {1000 * r['required']:.0f} mm"
+    if t.skill == "Fill":
+        return f"Received {len(r['kept'])} / {r['dose']}   /   Dispensed {r['n']}"
+    if t.skill == "Scoop":
+        return f"Scooped {len(r['kept'])} / 3   /   Lift {1000 * r['clearance']:.0f} mm"
+    if t.skill == "Pour":
+        return f"In bin {len(r['received'])} / 5   /   Source {len(r['kept'])} / 5"
     if t.skill in ("Push", "Pull"):
         return f"Goal error {1000 * r['error']:.1f} mm   /   Grip {int(r['hold'])}   /   Table contact {int(r['table'])}"
     if t.skill == "Rotate":
