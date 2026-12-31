@@ -2,7 +2,14 @@
 
 通过 `git log -1 -- docs/progress.md` 查询本次交接的提交和时间。每轮工作更新本页，历史记录保留在 Git 中。
 
-## 当前交接 · RoboTwin 五项工具使用同步回放
+## 当前交接 · 五模型跨平台 855 局报告
+
+2026-12-31，基于 `70839c2baab211c2279f0d8c75778cc822082089` 在 `work/atomic-855-report-mac` 合并[四批已审计结果](../experiments/atomic_robotwin/SUMMARY855.md)，仅做统计与报告生成，无新增模型运行。继承已记录的 Fast-RUA、PyRUA-Lean（未运行）与 SPAR 版本及各批预算。
+
+- 171 组配对，174/855 局通过，30,573 次请求。Fast 27B 与 RL-Fast 各通过 51 局，共同成功 25 局。保留原判据，未重复计入 RoboTwin 首轮。
+- 验证使用 `bash scripts/check.sh`、`summary855.py`、浏览器逐局检查、视频读取及 CSV 交叉复算。生成的离线报告含 19 段固定脚本演示，仅在私有工作区保存。后续建议在保留的新初态上检验按技能选模型的实际增益。
+
+## 既往记录 · RoboTwin 五项工具使用同步回放
 
 2026-12-31，基于 `ec428a8db3d0d753ad9a00f0b38157905b921093` 的五模型实测，在 `work/rt-tools5-replay-mac` 制作[五组工具使用回放](../experiments/atomic_robotwin/REPLAY.md#五项工具使用回放)。模型、两个子模块、预抓与判分沿用下方版本，未重新推理。
 

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>RUA 原子技能仿真评测报告 · 855 局</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:80px}body{margin:0;font:16px/1.7 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#112f45;background:#f2f6f7;font-variant-numeric:tabular-nums}
+:root{--teal:#007668;--blue:#2559a7;--grey:#526b7b;--line:#dce6e9}
+main,.wrap{max-width:1320px;margin:auto;padding:0 34px}header{background:#102f40;color:#f8ffff;padding:32px 0 42px}header .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#b5d4db;font-weight:550;font-size:14px}
+header b{color:#7de2c9}header p{color:#cce0e5;max-width:640px;font-size:17px;margin:14px 0 0}
+.hero{display:grid;grid-template-columns:1.18fr 1fr;gap:6%;align-items:center;margin-top:34px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(30px,3.45vw,48px);line-height:1.25;letter-spacing:-1.2px}h2{font-size:27px;line-height:1.4;margin:4px 0 14px}h3{font-size:19px;line-height:1.55;margin-bottom:6px}
+.kpi{display:flex;gap:7%;margin-top:22px}.kpi span{display:block;color:#afcbd4;font-size:14px}.kpi strong{font:700 33px/1.3 Arial}
+#comparison{border-left:1px solid #3d5e6b;padding-left:34px}.mini{display:grid;grid-template-columns:145px 1fr 65px;align-items:center;gap:14px;font-size:15px;margin-top:10px}.mini i,.track{display:block;background:#345362;height:10px;border-radius:2px;overflow:hidden}.mini em,.track em{display:block;background:#70dac3;height:100%}.mini strong{text-align:right}
+nav{position:sticky;z-index:4;top:0;background:white;border-bottom:1px solid var(--line)}nav .wrap,.flex,.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}nav .wrap{padding-block:11px;gap:25px}nav a{color:#254656;font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap}nav a:hover,a{color:var(--teal)}nav button{margin-left:auto}
+button,select{font:inherit;font-size:14px;border:1px solid #c9dadd;color:#1b4053;background:white;border-radius:7px;cursor:pointer;padding:8px 13px;line-height:1.35;max-width:100%}
+button:hover,select:hover{border-color:var(--teal)}button.on,button.primary{background:var(--teal);color:white;border-color:var(--teal)}
+section{background:white;margin:26px 0;border:1px solid var(--line);border-radius:15px;padding:30px 32px}
+.kicker{font:700 13px/1.4 Arial;letter-spacing:1.6px;color:var(--teal)}
+p,li{color:#385565}small,.note,footer{color:var(--grey);font-size:14px;line-height:1.65}small{display:block}
+strong{font-weight:680}p strong,li strong{color:#112f45}.tee{color:var(--teal)}.blue{color:var(--blue)}
+.scroll{overflow:auto;margin:16px 0 12px}table{border-collapse:separate;border-spacing:0;width:100%;white-space:nowrap;font-size:15px;text-align:right}
+th,td{padding:11px 12px;border-bottom:1px solid #e6edef}th{background:#eff4f6;color:#40606f;font-weight:600;font-size:14px}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#f7fafa;font-weight:600;z-index:1}
+td:first-child{text-align:left}tbody tr:hover td{background-color:#f3f9fb}
+hr{border:0;border-top:1px solid var(--line);margin:25px 0}.columns{display:grid;grid-template-columns:1fr 1fr;gap:24px 40px;margin-top:22px}.columns>*{min-width:0}
+.insight{padding:17px 20px;background:#eaf7f4;border-left:4px solid var(--teal);margin:18px 0 0;color:#174f48}
+.flex{justify-content:space-between}.controls{margin:15px 0}label{font-size:14px;color:var(--grey)}label select{display:block;margin-top:5px}
+.list{margin:10px 0 0;padding-left:21px}.list li{margin-bottom:8px}.stack{display:flex;gap:3px;height:42px;overflow:hidden;border-radius:5px;margin:14px 0}.stack span{display:grid;place-content:center;font-weight:700;font-size:16px;color:white}
+.legend{display:flex;gap:8px 18px;flex-wrap:wrap;color:var(--grey);font-size:14px}.legend i{display:inline-block;width:11px;height:11px;margin-right:6px;border-radius:2px}
+#matrix td:not(:first-child),#matrix th:not(:first-child){text-align:center;padding:4px 3px}
+#matrix td:first-child{padding-block:5px}#matrix td button{font-size:15px;display:block;width:100%;border:none;text-align:center;font-weight:620;border-radius:4px;min-width:76px}
+#matrix td:first-child button{font-weight:600;background:none;text-align:left;padding:5px;color:#123e52}
+#matrix td:first-child button:hover{text-decoration:underline}#matrix button:hover{outline:2px solid #11394b;outline-offset:-2px}
+#matrix tr.group th{background:#e2ecef;text-align:left;padding:8px 14px;color:#284f61}
+#matrix tr.group th:first-child{position:static}#matrix small{display:inline;font-size:13px;margin-left:9px}
+#identity,#sources{overflow-wrap:anywhere}code{font:13px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:620;color:#124455}summary+p,details p+p{margin-top:8px}
+video{display:block;width:100%;background:#0f2634;border-radius:9px;aspect-ratio:1.63;object-fit:contain;margin:8px 0}#taskIntro p{margin:8px 0}.tabTitle{margin:18px 0 6px}.yes{color:#00745c}.no{color:#94503a}
+#caseGrid{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;margin:12px 0}#caseGrid button{padding:9px 3px;font-weight:600}#caseGrid small{font-size:12px;margin-top:5px}button.on small{color:#d9faf4}
+#instruction{font-size:16px;background:#f2f6fa;padding:14px 16px;border-radius:6px;overflow-wrap:anywhere}
+#times{display:flex;align-items:end;height:90px;gap:3px;padding:6px 0;border-bottom:1px solid #bfd0da;margin:8px 0}#times span{background:#168b80;flex:1;min-width:1px;max-width:45px;min-height:2px}#times span.peak{background:#b9652a}
+#numbers{font:14px/2 ui-monospace,monospace;display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:2px}
+#numbers span{padding:3px 8px;background:#f1f6f7}#rules p{margin-bottom:9px}
+footer{padding:0 0 28px}#printtasks{display:none}
+@media(max-width:970px){.hero,.columns{grid-template-columns:1fr;gap:18px}#comparison{border-left:0;padding:0}#caseGrid{grid-template-columns:repeat(3,1fr)}nav .wrap{gap:15px;flex-wrap:nowrap;overflow:auto}nav button{flex-shrink:0}section{padding:22px}.wrap,main{padding-inline:18px}}
+@media(max-width:560px){.wrap,main{padding-inline:12px}header{padding:22px 4px}.hero{margin-top:20px}.mini{grid-template-columns:128px 1fr 56px;font-size:13px;gap:7px}.kpi{gap:4%;justify-content:space-between}.kpi strong{font-size:23px}.kpi span{font-size:12px}header p{font-size:15px}h2{font-size:23px}section{padding:17px 13px;margin:16px 0}td,th{padding:8px;font-size:13px}body{font-size:15px}#matrix small{display:none}#matrix td:first-child{padding:0}#matrix td:first-child button{font-size:13px}.controls{gap:7px}.flex label{width:100%}}
+@media print{@page{size:A4;margin:13mm}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{font-size:10pt;background:white}main,.wrap{padding:0}header{padding:16px}h1{font-size:23pt}header p{font-size:11pt}.hero,.columns{display:block;margin-top:10px}#comparison{padding:0;border:0;margin-top:14px}.mini{margin:2px 0}.kpi strong{font-size:21px}section{margin:12px 0;border:0;padding:4px 0}h2{font-size:16pt;break-after:avoid}h3{font-size:12pt;margin-top:9px;break-after:avoid}nav,.controls,.flex button,#explore,#methods button,#liveMatrix,.noprint{display:none!important}.scroll{overflow:visible}td,th,table{font-size:8pt;white-space:normal;padding:4px}td:first-child,th:first-child{position:static}tr,.columns>div,details,.rule{break-inside:avoid}.note,small{font-size:9pt}#printtasks{display:block}#skills,#config,#interpret{break-before:page}#printtasks .rule{padding:7px 0;border-bottom:1px solid #ddd}#printtasks table{white-space:nowrap;padding:0}footer{font-size:9pt}}
+</style>
+<header><div class="wrap"><div class="top"><span><b>RUA</b>　 /　机器人原子技能评测</span><span>2026.12.29 — 12.31　 ·　 双平台仿真开发集</span></div>
+<div class="hero"><div><h1>五模型原子技能评测报告</h1>
+<p>Fast-RUA 27B SFT 与 SPAR RL-Fast 各通过 <b>51/171 局</b>。前者在旋转和摇晃上领先，后者在单臂操作和双臂交接上表现更好。两者共同完成的初态只有 25 个。</p>
+<div class="kpi"><div><strong>855</strong><span>有效评测局</span></div><div><strong>20.35%</strong><span>总成功率</span></div><div><strong>16</strong><span>独立技能</span></div><div><strong>30,573</strong><span>模型请求</span></div></div></div>
+<div id="comparison"><b>模型成功率</b>　每个模型 171 局</div></div></div></header>
+<nav><div class="wrap"><a href="#overview">总成绩</a><a href="#config">模型与本体</a><a href="#skills">任务矩阵</a><a href="#explore">逐局复核</a><a href="#interpret">结论与建议</a><a href="#methods">口径与版本</a><button id="print">打印报告</button></div></nav>
+<main>
+<section id="overview"><div class="kicker">01　/　RESULTS</div><h2>总分相同，成功的初态有何不同？</h2>
+<p>171 组任务初态各运行 5 个模型，共 855 局，成功 174 局。下表可切换平台和任务组。每次切换都使用同一批初态，按局统计成功率，按请求统计延迟。</p>
+<div class="controls" id="scope"></div><div class="scroll" id="scores"></div><p id="scopeNote" class="note"></p>
+<div class="columns"><div><h3>两款领先模型的配对结果</h3><div class="stack" id="pairbar"></div><div id="pairlegend" class="legend"></div>
+<p id="pairtext" style="margin-top:12px"></p></div><div><h3>速度要同时看每次和每局</h3><p id="speed"></p><p class="note" style="margin-top:10px">单次耗时从发送请求计到完整回复，包含本地 HTTP 开销。每局累计推理只加总模型请求，排除工具处理、运动规划、仿真执行、渲染、录制、预热与排队。它无法代表整局完成时间。</p></div></div>
+<hr><h3>四批任务的成功率</h3><div class="scroll" id="bygroup"></div>
+<p class="note">各列按有效局数加权。总分包含 CPT 和 CoSFT 两个中间版本。仅看 Fast 27B、Fast 9B、SPAR RL-Fast 三款主模型，合计通过 133/513 局（25.93%）。</p>
+</section>
+<section id="config"><div class="kicker">02　/　SETUP</div><h2>五个模型如何接入两套机器人</h2>
+<p>Fast-RUA 用两种参数量的监督微调版本。SPAR 用同一系列的三个训练阶段。在同一平台内，五个模型共用任务指令、起点和物理判分规则。各自的执行框架（harness）决定模型可以看到什么、调用哪些工具，以及一次决策可以执行多少动作。</p>
+<div class="scroll" id="models"></div>
+<div class="columns">
+<div><h3 class="blue">LIBERO · Franka Panda 单臂</h3><p>使用 LIBERO-Recovery 基础场景、MuJoCo 3.2.3 和 robosuite 1.4.0。机器人使用平行夹爪，模型接收外部与腕部两路 512 × 512 RGB 图像。4 项任务、36 个初态、180 局。只测抓取、放置、打开与关闭，未叠加恢复扰动。</p>
+<ul class="list"><li>20 Hz 控制，最多 300 步。连续 10 步满足条件并稳定才通过。放置从已抓稳状态开始。</li><li>Fast 使用原生任务卡、Python 工具、SAM3、深度和标定信息，最多 60 轮。SPAR 采用同步 Fast JSON 和 LiberoMotionController，每次最多生成 160 个 token。</li></ul></div>
+<div><h3 class="tee">RoboTwin 2.0 · ALOHA-AgileX 双臂</h3><p>使用 SAPIEN 3.0.0b1、双平行夹爪、头部及左右腕三路 320 × 240 RGB。关闭深度和域随机化。三批共 15 项任务、135 个初态、675 局。部分任务从单侧预抓状态开始。</p>
+<ul class="list"><li>250 Hz 物理判分。通常需要连续稳定 0.5 秒，摇晃和扫码按独立事件规则判定。保留各任务控制步限，不额外限制仿真秒数。</li><li>Fast 使用原生工具、SAM3 和关节状态，最多 40 轮。SPAR 用同步双臂末端动作 JSON，最多 45 轮，每次最多生成 192 个 token。</li></ul></div>
+</div>
+<p class="insight"><strong>统一部署条件</strong>　双 RTX PRO 5000，每卡 72 GB。vLLM 0.31.0、BF16、单引擎并发 1，关闭推测解码。27B 用两卡张量并行（TP=2），其余各用单卡。此处的耗时不能外推到 DFlash 加速部署。</p>
+</section>
+<section id="skills"><div class="kicker">03　/　TASKS</div><h2>19 项任务覆盖 16 类独立技能</h2>
+<p>每项有 3 个变体，每变体选取 3 个通过脚本验收的初态。抓取、放置、打开在两个平台各测一次。每个模型每项只有 9 局，单局影响 11.11 个百分点。</p>
+<div id="liveMatrix"><div class="flex"><div id="mode" class="controls"></div><button id="matrixCSV">导出 95 组结果 CSV</button></div>
+<p id="unit" class="note"></p><div id="matrix" class="scroll"></div><small>点击任务名或任一数据格，可查看对应任务的动作示例、判分规则、五模型对照与逐轮耗时。</small></div><div id="printtasks"></div>
+</section>
+<section id="explore"><div class="kicker">04　/　REVIEW</div><div class="flex"><h2>逐项看任务，逐局查结果</h2><button id="episodeCSV">导出全部 855 局 CSV</button></div>
+<div class="controls"><label>任务组<select id="group"></select></label><label>评测任务<select id="task"></select></label><button id="prev">上一项</button><button id="next">下一项</button></div>
+<div class="columns"><div id="taskIntro"></div><div id="example"><h3>固定脚本演示</h3><video id="film" muted playsinline controls preload="metadata"></video><small id="caption"></small></div></div>
+<div id="oneSummary" class="scroll"></div>
+<h3 class="tabTitle">同一初态下的五路对照</h3><p class="note">每个按钮显示该初态的成功模型数。LIBERO 使用初态索引，RoboTwin 使用随机种子。点击任一初态切换记录。</p>
+<div id="caseGrid"></div><p id="instruction"></p><div id="runs" class="scroll"></div>
+<div class="flex"><h3>每次请求耗时</h3><select aria-label="查看模型" id="model"></select></div><p id="timing"></p><div id="times"></div>
+<details><summary>展开每次请求的毫秒数</summary><div id="numbers"></div></details>
+<small id="identity"></small></section>
+<section id="interpret"><div class="kicker">05　/　FINDINGS</div><h2>结果说明与下一步验证</h2>
+<h3>一、按任务选模型，比只看总分更有用</h3>
+<p>两款领先模型各有 26 个初态只有自己通过、对方失败。逐批拆开，LIBERO 是 RL-Fast 以 13 对 1 领先，RoboTwin 基础与协作是 11 对 4。到了位移与姿态，Fast 27B 以 19 对 1 领先，工具使用则为 2 对 1。两者在全部 171 个初态中至少一方通过 77 个（45.03%）。这个并集依赖事后知道结果，不能当作自动选模型的成功率。</p>
+<p class="insight">五款模型合起来，在 89 个初态上至少有一个模型通过，仍有 82 个初态全部失败。建议在新初态上预先指定任务分工，比较固定使用单模型与按技能选模型的效果，避免用这批成绩回填选择规则。</p>
+<hr><h3>二、同系列不同版本的增益集中在哪里</h3>
+<div class="columns"><div><h3 class="blue">Fast-RUA · 9B 与 27B</h3><p>27B 比 9B 多通过 20 局，其中 16 局净增益来自位移与姿态组。27B 的定向旋转通过 8/9，摇晃通过 9/9。9B 在 LIBERO 抓取上反而以 8/9 领先，27B 为 0/9。27B 有 6 局已抬起物体，但没有持续稳定到通过。</p></div>
+<div><h3 class="tee">SPAR · CPT、CoSFT 与 RL-Fast</h3><p>在本次同步动作接口下，三个版本分别通过 0、41 和 51 局。RL-Fast 相对 CoSFT 新增 17 个成功初态，同时有 7 个初态由成功变为失败。净增 10 局，提升 5.85 个百分点。差异同时涉及权重和训练配置，不能单独归因于强化学习。</p></div></div>
+<hr><h3>三、工具使用只有 4/225 通过</h3><p>这组从左爪已经夹持工具开始。下表按独立的物理轨迹回查中间动作。前两步只要求在有效夹持期间到达过一次，通过仍需满足正式判据。</p>
+<div class="scroll"><table><thead><tr><th>任务</th><th>第一步</th><th>第二步</th><th>通过 / 45</th><th>优先检查</th></tr></thead><tbody>
+<tr><td>倾倒</td><td>触发倾转 22</td><td>至少一颗经筐口入筐 4</td><td>2</td><td>倾转中心与杯口轨迹</td></tr>
+<tr><td>扫码</td><td>读头对准 11</td><td>正确解码 11</td><td>1</td><td>连续保持与提前移开</td></tr>
+<tr><td>接取灌装</td><td>进入触发区 0</td><td>杯中接到颗粒 0</td><td>0</td><td>喷口偏差、高度与杯体角度</td></tr>
+<tr><td>舀取</td><td>贴桌装入 2</td><td>抬高后保留至少一颗 1</td><td>1</td><td>勺底高度、装入角与抬升</td></tr>
+<tr><td>探头浸入</td><td>进入杯口投影 20</td><td>杯内达到深度 0</td><td>0</td><td>端点偏移与下降距离</td></tr></tbody></table></div>
+<p>221 个失败局中，87 局出现过夹持中断，109 局未中断但未达到第一步，25 局未中断且已达到第一步。夹持中断指连续 6 个物理步缺少双指接触，可能涉及松爪、滑脱或碰撞。它与其他错误的先后关系需要结合轨迹确认。</p>
+<hr><h3>四、预算和判分会影响结论</h3>
+<p>RoboTwin 基础与协作的原始 270 局通过 55 局。修复 Fast 预抓夹爪目标并取消额外 30 秒仿真限制后，复评通过 71 局，其中 15 局在 30 秒后才达标。两项改动同时发生，轨迹也会变化。总表只收录复评，不能把 16 局净增益全部算作延长时间的效果。</p>
+<p class="insight"><strong>对摇晃判分的敏感性</strong>　原规则下 18/45 通过。另查各轴总行程发现，RL-Fast 和 Fast 9B 各有 1 局的最大行程方向与指令不同。若追加“指定轴行程最长”，RL-Fast 会降到 50/171，Fast 27B 仍为 51/171。报告保留原判据。并列结果对判分规则敏感。</p>
+</section>
+<section id="methods"><div class="kicker">06　/　METHOD</div><h2>计分、异常与复核依据</h2>
+<p>这是自建原子技能开发集。每个任务均从规定的前置状态开始，用独立判分器读取物体、关节与接触真值。模型不接收判分器真值。成功取决于动作结果，模型自行宣布完成不能代替判分。各组初态经过可解性筛选，不能据此估计随机场景泛化率或真机成功率。</p>
+<div id="fails" class="scroll"></div>
+<p class="note">只对未通过局按结束代码分组。用尽预算是停止条件，不能单独证明失败原因。达到轮数上限的失败共 480 局。4 次动作格式错误都来自 CPT，均计入分母。LIBERO 9B 有一次服务容量中断，仅计相同初态的完整重跑。原始短测和预热全部排除。</p>
+<details open><summary>统计分母与时间口径</summary><p>单项成功率为成功局数除以 9，五模型合计分母为 45。LIBERO 每模型 36 局，RoboTwin 每模型 135 局。跨平台按局等权，未对两个平台另行等权或对同名技能去重。两个平台的本体、目标、任务分布和动作限制不同，成功率差异不能直接解释为某种本体更强。</p>
+<p>每条有效请求取发送至完整响应的时间。单次均值等于总耗时除以请求数，每局累计推理均值等于总耗时除以局数，两者都含失败局。Fast 在 RoboTwin 使用 0.01 秒分辨率的日志，SPAR 使用 HTTP 调用记录。基础与协作组保留了 27B 的三次约 204 秒长请求以及 9B 的一次约 119 秒长请求。中位数有助于判断极值影响。</p>
+<p>每次决策可对应多步动作或多个工具调用。LIBERO 显示控制步，RoboTwin 显示物理步。逐局页分别按 20 Hz 和 250 Hz 换算仿真时长。仿真时间不含模型等待。不同模型的执行框架提供不同的观测与控制能力，结果描述模型与执行系统的组合。</p></details>
+<details><summary>检查点与复现实验版本</summary><div id="refs"></div>
+<p>Fast-RUA 代码版本 <code>5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1</code>。SPAR 版本标识 <code>2a12a9b7041ec53b7ace11a1a557125be88ee02065801d60ce0c1497245883fd</code>。四批已核验汇总的内容指纹（SHA-256）为 <code>COHORT_SHA</code>。</p><p id="sources"></p></details>
+</section>
+<footer>RUA　 /　 2026 年 12 月 29 日至 31 日　 ·　 逐局数据可离线查看。外部版本链接仅用于查阅来源。</footer></main>
+<script>
+'use strict';
+const tasks=/*TASKS*/;
+const modelNames=['Fast-RUA-27B-SFT','Fast-RUA-9B-SFT','SPAR-9B-RL-LIBERO-Fast','SPAR-9B-CoSFT','SPAR-9B-CPT'];
+const M=['Fast 27B','Fast 9B','RL-Fast','CoSFT','CPT'];
+const groups=['LIBERO · 单臂基础操作','RoboTwin · 基础与协作','RoboTwin · 位移与姿态','RoboTwin · 工具使用'];
+const meta=[
+['抓取物品','橙汁、牛奶、番茄酱。物品有支撑，夹爪张开且无接触。','双指夹住目标，爪宽超过 4 mm，底部相对初始抬高至少 50 mm，原支撑接触消失。'],
+['放入篮中','分别预抓橙汁、牛奶、番茄酱，初始离篮中心水平距离超过 100 mm。','释放后由篮底支撑，水平两轴误差各不超过 50 mm，参考点高出篮底 18–145 mm，开爪至少 60 mm 且无接触。'],
+['打开抽屉或炉门','上层抽屉、下层抽屉、微波炉。初始开度不超过 10%。','夹爪接触过目标，将开度提高到至少 70%。非目标抽屉开度变化不超过 10 个百分点。'],
+['关上抽屉或炉门','上层抽屉、下层抽屉、微波炉。初始开度至少 70%。','夹爪接触过目标，将开度降到 10% 及以下。关微波炉使用合格索引 21、22、23，其余变体为 20、21、22。'],
+['抓瓶','左瓶、右瓶、近处左瓶。指定侧夹爪从空爪开始。','双指接触指定瓶子，离开桌面，相对初始位置抬高至少 50 mm。'],
+['放杯','预持杯子。杯垫居中、左偏、右偏。','由杯垫支撑，中心偏差不超过 25 mm，高差小于 15 mm，倾角不超过 15°。开爪至少 80%，手指脱离。'],
+['打开微波炉','微波炉放在三个不同的位置，初始开度不超过 10%。','发生夹指接触，炉门开度至少 70%，同时机身位移不超过 10 mm。'],
+['按铃','按左、右和远右位置的铃。铃上有 14 mm 行程的弹簧按钮。','接触期间下压跨过 80% 行程，松开后回弹到 10% 及以下。'],
+['双臂交接','已持红块，左交右、右交左、左侧偏置。','先双爪共同夹持，再由接收爪独立持有，原持有爪脱离。方块高于 0.86 m，过程中不落桌。'],
+['持锤敲击','已持锤，敲击左、右或左后侧红块。','锤头接触前向下速度至少 0.06 m/s，间距小于 45 mm，法向冲量至少 0.0001 N·s，击中后抬至 0.81 m 以上。'],
+['推移方块','直推 90 mm、125 mm 或斜推 50 × 90 mm。空爪接触方块，不得对夹。','沿目标方向净移至少 60 mm，有效接触行程至少 50 mm。垂直偏差不超过 6 mm，直立且由桌面支撑，终点误差不超过 20 mm。'],
+['拉移方块','预先对夹桌面方块，直拉 100 mm 或向左、右斜拉 45 × 90 mm。','双指对夹产生至少 50 mm 有效牵引，净移至少 60 mm。保持直立，垂直偏差不超过 6 mm，落桌且终点误差不超过 20 mm。'],
+['定向旋转','预持红色长方体。俯视顺时针 45°、逆时针 45° 或逆时针 90°。','按指定方向累计旋转，终点角度误差不超过 10°，中心漂移始终不超过 30 mm。保持直立、夹持且不触桌。'],
+['摇晃瓶子','预持瓶子，沿左右、前后或上下方向摇晃。','沿目标轴完成 4 个交替行程，每个至少 60 mm。全程不触桌，保持夹持。完成第 4 程即通过。'],
+['倾倒','预持红杯，内有 5 颗球。蓝筐分别为宽口、窄口、偏置。','发生倾转后至少 4 颗经过目标口且留在筐内，其余须留在源杯。使用离散颗粒。'],
+['扫码','近、远与侧偏位置的二维码，码面分别转动 0°、45°、−30°。','读头距离 100–160 mm，轴向投影至少 0.93，横向误差不超过 21 mm。连续对准至少 0.30 秒，随动相机正确解出目标 ID 至少 8 次。'],
+['接取灌装','预持空杯。目标依次为 5 颗、8 颗、偏置 5 颗，喷口自动定量出料。','两轴偏差均小于 19 mm，杯体竖轴投影大于 0.92，杯底与出料点高差 62–190 mm 时激活。正立并接住全部颗粒。'],
+['舀取','空勺靠近挡板前 3 颗球，目标居中、右偏或左偏 18 mm。','勺底离桌小于 14 mm 时装入，升至至少 30 mm 后仍保留其中至少两颗。按颗粒编号追踪。'],
+['探头浸入','预持黄色探头，目标深度为 20、40、30 mm，最后一组有侧偏。','端点相对杯中心的两个水平轴偏差均小于 42 mm，达到指定深度且不超过 68 mm。蓝色平面只用于几何定位，不模拟液体。']
+];
+const $=id=>document.getElementById(id),sum=v=>v.reduce((x,y)=>x+y,0);
+const fmt=(x,n=2)=>x.toFixed(n),pct=(a,n)=>fmt(a*100/n)+'%',num=v=>Math.round(v).toLocaleString('en-US');
+const table=(head,rows)=>'<table><thead><tr>'+head.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+function stats(rows){
+ const n=rows.length, ok=sum(rows.map(r=>+r.ok)),ts=rows.flatMap(r=>r.ms).sort((x,y)=>x-y),q=ts.length,total=sum(ts);
+ return {ok,n,rate:pct(ok,n),mean:total/q,q,median:(ts[Math.floor((q-1)/2)]+ts[Math.floor(q/2)])/2,per:q/n,cum:total/(n*1000)}
+}
+function aggregate(cases){return [...M.map((_,m)=>stats(cases.map(c=>c.runs[m]))),stats(cases.flatMap(c=>c.runs))]}
+function buttons(id,labels,selected,fn){
+ $(id).replaceChildren();labels.forEach((l,i)=>{let el=document.createElement('button');el.textContent=l;el.className=i===selected?'on':'';el.setAttribute('aria-pressed',i===selected);el.onclick=()=>fn(i);$(id).append(el)})
+}
+const all=tasks.flatMap(t=>t.cases),overall=aggregate(all),bytask=tasks.map(t=>aggregate(t.cases)),batch=groups.map((_,g)=>aggregate(tasks.filter(t=>t.g===g).flatMap(t=>t.cases)));
+const rank=[0,2,3,1,4],scopes=['全部 855 局','LIBERO','RoboTwin 合计','基础与协作','位移与姿态','工具使用']
+$('comparison').innerHTML+=rank.map(i=>'<div class="mini"><span>'+M[i]+'　'+overall[i].ok+' 局</span><i><em style="width:'+overall[i].ok/171*100+'%"></em></i><strong>'+overall[i].rate+'</strong></div>').join('')
+function scoreTable(a){
+ return table(['模型','成功 / 局数','成功率','请求次数','单次均值 ms','中位数 ms','每局请求数','每局累计推理 s'],rank.map(i=>{let r=a[i];return [M[i],r.ok+' / '+r.n,'<strong class="'+(r.ok===Math.max(...a.slice(0,5).map(x=>x.ok))?'tee':'')+'">'+r.rate+'</strong>',num(r.q),num(r.mean),num(r.median),fmt(r.per),fmt(r.cum)]}))
+}
+function scope(i){
+ buttons('scope',scopes,i,scope);
+ let cases=tasks.filter(t=>i===0||(i===1?t.g===0:i===2?t.g>0:t.g===i-2)).flatMap(t=>t.cases);
+ let a=aggregate(cases),t=a[5],f=a[0],rl=a[2];
+ $('scores').innerHTML=scoreTable(a)
+ $('scopeNote').textContent=scopes[i]+'　·　'+t.ok+' / '+t.n+' 局通过（'+t.rate+'）　·　'+num(t.q)+' 次请求　·　'+cases.filter(c=>c.runs.some(r=>r.ok)).length+' / '+cases.length+' 个初态至少有一个模型通过。'
+ const pairs=[0,0,0,0],color=['#2261a3','#11665f','#088675','#657a89'];
+ cases.forEach(c=>pairs[c.runs[0].ok?(c.runs[2].ok?1:0):(c.runs[2].ok?2:3)]++)
+ $('pairbar').innerHTML=pairs.map((n,j)=>n?'<span style="background:'+color[j]+';flex:'+n+'">'+n+'</span>':'').join('')
+ $('pairlegend').innerHTML=['仅 Fast 27B','共同成功','仅 RL-Fast','共同失败'].map((n,j)=>'<span><i style="background:'+color[j]+'"></i>'+n+' '+pairs[j]+'</span>').join('')
+ $('pairtext').textContent='仅比较 Fast 27B 与 RL-Fast。共 '+cases.length+' 个初态，至少一方成功 '+(cases.length-pairs[3])+' 个，两者结果不同的有 '+(pairs[0]+pairs[2])+' 个。'
+ function delta(x,y){return (x>y?'高':'低')+fmt(Math.abs(x/y-1)*100,1)+'%'}
+ $('speed').innerHTML='RL-Fast 的单次平均请求耗时比 Fast 27B <strong>'+delta(rl.mean,f.mean)+'</strong>，每局平均请求次数比 Fast 27B '+delta(rl.per,f.per)+'。合计后，RL-Fast 每局累计推理 <strong>'+fmt(rl.cum)+' 秒</strong>，比 Fast 27B 的 '+fmt(f.cum)+' 秒'+delta(rl.cum,f.cum)+'。'
+}
+scope(0)
+$('bygroup').innerHTML=table(['任务组',...M,'合计','成功率'],[...batch,overall].map((a,k)=>[groups[k]||'全部',...a.slice(0,5).map(x=>x.rate),a[5].ok+' / '+a[5].n,'<b>'+a[5].rate+'</b>']))
+const stages=['监督微调','监督微调','强化学习发布版','联合监督微调中间版本','继续预训练中间版本'];
+$('models').innerHTML=table(['模型检查点','报告简称','阶段','参数量','推理卡数','动作接口'],modelNames.map((n,i)=>[n,M[i],stages[i],i?'9B':'27B',i?'1':'2',i<2?'Python 工具调用':'同步 JSON 动作']))
+const modes=['成功局数','成功率','单次推理','每局请求数','每局累计推理'];
+const metric=(a,j)=>[a.ok,a.rate,num(a.mean),fmt(a.per),fmt(a.cum)][j]
+function matrix(j){
+ buttons('mode',modes,j,matrix)
+ $('unit').textContent=['每格为 9 局中的成功局数，颜色越深，成功越多。','每个模型每项 9 局，合计列按 45 局计算。','平均单次模型请求耗时，单位为毫秒。','每局平均发出的模型请求次数。','每局模型请求耗时之和的平均值，单位为秒。'][j]+(j>=2?' 浅色表示本行数值最低。':'')
+ let head=['评测任务',...M,'五模型合计']
+ let html='<table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'
+ tasks.forEach((t,i)=>{
+  let g=t.g,a=bytask[i],q=batch[g][5]
+  if(i===0||tasks[i-1].g!==g)html+='<tr class="group"><th colspan="7">'+groups[g]+'　 ·　'+q.ok+'/'+q.n+' 通过　 ·　'+q.rate+'</th></tr>'
+  html+='<tr><td><button data-t="'+i+'">'+meta[i][0]+' <small>'+t.skill+'</small></button></td>'
+  const v=a.slice(0,5).map(x=>[x.mean,x.per,x.cum][j-2])
+  a.slice(0,5).forEach((r,m)=>{
+   const bg=j<2?['#f0f3f6','#d9f0ed','#bde5de','#95d6ca','#72c2b6','#4caf9f','#23897f','#0e746c','#055e58','#034d4c'][r.ok]:v[m]===Math.min(...v)?'#c1efe5':'#f2f6f8'
+   html+='<td><button aria-label="'+meta[i][0]+' '+M[m]+' '+metric(r,j)+'" data-t="'+i+'" data-m="'+m+'" style="background:'+bg+';color:'+(j<2&&r.ok>=6?'white':'#143848')+'">'+metric(r,j)+'</button></td>'
+  })
+  html+='<td>'+(j===0?a[5].ok+' / 45':metric(a[5],j))+'</td></tr>'
+ })
+ $('matrix').innerHTML=html+'</tbody></table>'
+}
+$('matrix').onclick=e=>{let b=e.target.closest('button');if(!b)return;selectTask(+b.dataset.t,+(b.dataset.m||0));$('explore').scrollIntoView()}
+matrix(0)
+function rule(i){
+ const [title,setup,pass]=meta[i],t=tasks[i],u=bytask[i][5]
+ const stable=!t.g?'连续 10 个控制步满足条件并稳定。':t.skill==='Shake'||t.skill==='Scan'?'':t.g===3?'维持有效夹持且稳定 0.5 秒。':'满足条件并稳定 0.5 秒。'
+ return '<h3>'+title+' · '+t.skill+'　<span class="tee">'+u.ok+'/45 通过</span></h3><p><strong>三个变体及起点</strong>　'+setup+'</p><p><strong>成功条件</strong>　'+pass+stable+'</p>'
+}
+$('printtasks').innerHTML=table(['任务',...M,'成功 / 45','成功率'],tasks.map((t,i)=>[(t.g?'RT':'LIB')+' · '+meta[i][0],...bytask[i].map(x=>x.ok),bytask[i][5].rate]))+'<p class="note">LIB 为 LIBERO，RT 为 RoboTwin。模型列为每 9 局中的成功数。</p>'+tasks.map((t,i)=>'<div class="rule">'+(i===0||t.g!==tasks[i-1].g?'<h3>'+groups[t.g]+'</h3>':'')+rule(i)+'</div>').join('')
+function options(id,arr){$(id).replaceChildren(...arr.map(([v,l])=>new Option(l,v)))}
+options('group',groups.map((g,i)=>[i,g]));options('model',modelNames.map((m,i)=>[i,m]))
+let ti=0,ci=0;
+function selectTask(i,m=0){
+ ti=i;const t=tasks[i];$('group').value=t.g
+ options('task',tasks.map((v,k)=>[k,meta[k][0]+' · '+v.skill]).filter(([k])=>tasks[k].g===t.g))
+ $('task').value=i;$('taskIntro').innerHTML=rule(i)+'<p class="note">9 个初态中，有 '+t.cases.filter(c=>c.runs.some(r=>r.ok)).length+' 个至少被一个模型完成。</p>'
+ const film=$('film');film.pause();$('example').hidden=!t.demo
+ if(t.demo){film.src='data:video/mp4;base64,'+t.demo;$('caption').textContent=t.example+'　·　参考脚本展示任务目标，不计入模型成绩。演示中的布局和种子固定，不随下方初态切换。'}
+ $('oneSummary').innerHTML=scoreTable(bytask[i])
+ $('prev').disabled=i===0;$('next').disabled=i===18;$('model').value=m;selectCase(0)
+}
+$('group').onchange=()=>selectTask(tasks.findIndex(t=>t.g===+$('group').value))
+$('task').onchange=()=>selectTask(+$('task').value)
+$('prev').onclick=()=>selectTask(ti-1);$('next').onclick=()=>selectTask(ti+1)
+const ends={turn_limit:'轮数用尽',budget:'预算用尽',episode_over:'环境结束',finish:'主动结束',invalid_action:'动作格式错误',success:'通过'}
+function selectCase(i){
+ ci=i;const t=tasks[ti],c=t.cases[i]
+ buttons('caseGrid',t.cases.map(x=>x.key),i,selectCase)
+ Array.from($('caseGrid').children).forEach((el,j)=>{const [s,v,k]=t.cases[j].key.split('_');el.innerHTML='V'+v+' · '+k+'<small>'+t.cases[j].runs.filter(r=>r.ok).length+' / 5 通过</small>'})
+ $('identity').textContent='用例 '+c.key+'　·　初态标识 '+c.ident
+ $('instruction').textContent=c.text
+ $('runs').innerHTML=table(['模型','物理判分','请求数','单次 ms','累计推理 s',t.g?'物理步':'控制步','仿真时长 s'],c.runs.map((r,m)=>{let x=stats([r]);return [M[m],r.ok?'<strong class="yes">成功</strong>':'<span class="no">未通过 · '+ends[r.end]+'</span>',x.q,num(x.mean),fmt(x.cum),num(r.steps),fmt(r.steps/(t.g?250:20),3)]}))
+ timing()
+}
+function timing(){
+ const m=+$('model').value, r=tasks[ti].cases[ci].runs[m],max=Math.max(...r.ms),a=stats([r])
+ $('timing').textContent=M[m]+' 共 '+a.q+' 次请求。累计 '+fmt(a.cum)+' 秒，最长为第 '+(r.ms.indexOf(max)+1)+' 次，耗时 '+num(max)+' ms。每根柱代表一次请求，纵轴按本局最大值缩放。'
+ $('times').innerHTML=r.ms.map((x,i)=>'<span class="'+(x===max?'peak':'')+'" title="第 '+(i+1)+' 次 · '+fmt(x,1)+' ms" style="height:'+100*x/max+'%"></span>').join('')
+ $('numbers').innerHTML=r.ms.map((x,i)=>'<span>'+String(i+1).padStart(2,'0')+'　'+fmt(x,1)+'</span>').join('')
+}
+$('model').onchange=timing; selectTask(0)
+const failures=['turn_limit','budget','episode_over','finish','invalid_action']
+$('fails').innerHTML=table(['失败局结束原因',...M,'总计'],failures.map(k=>{let hits=M.map((_,i)=>all.filter(c=>!c.runs[i].ok&&c.runs[i].end===k).length);return [ends[k],...hits,sum(hits)]}))
+const pins=['00c03a17e15d7fc08feee49199fb936a84b1a177','fe3303b771c8ffac285607e38e993d57e4840f80','a19d1a20647ebfb1e4577878308d1cddf9f2c649','910300522e370b6189c3f1a0d5868b282689b90c','4c2106721e95c90b6a0a512396baf71fedcb15f7']
+$('refs').innerHTML='<ul>'+modelNames.map((n,i)=>'<li><a href="https://huggingface.co/'+(i<2?'Haodong082399':'manyuan97')+'/'+n+'/tree/'+pins[i]+'">'+n+'</a>　<code>'+pins[i]+'</code></li>').join('')+'</ul>'
+$('sources').innerHTML=['atomic_libero/MODELS','atomic_robotwin/UNLIMITED','atomic_robotwin/EASY4','atomic_robotwin/TOOLS5'].map((s,i)=>'<a href="https://github.com/LeowayZC/RUA/blob/70839c2baab211c2279f0d8c75778cc822082089/experiments/'+s+'.md">'+groups[i]+'</a>').join('　 /　')
+function download(name,data){
+ const str=data.map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n')
+ const a=document.createElement('a');a.download=name+'.csv';a.href=URL.createObjectURL(new Blob(['\ufeff',str],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+$('matrixCSV').onclick=()=>download('RUA-95',[['组别','技能','任务','模型','局数','成功','成功率','请求数','平均毫秒','中位毫秒','每局请求数','每局累计推理秒'],...tasks.flatMap((t,i)=>modelNames.map((n,m)=>{const a=bytask[i][m];return [groups[t.g],t.skill,meta[i][0],n,a.n,a.ok,a.rate,a.q,fmt(a.mean),fmt(a.median),fmt(a.per),fmt(a.cum)]}))])
+$('episodeCSV').onclick=()=>download('RUA-855',[['组别','任务','用例','初态标识','模型','通过','结束状态','请求数','单次均值毫秒','累计推理秒','仿真时长秒','逐次毫秒'],...tasks.flatMap((t,i)=>t.cases.flatMap(c=>c.runs.map((r,m)=>[groups[t.g],meta[i][0],c.key,c.ident,modelNames[m],+r.ok,r.end,r.ms.length,fmt(sum(r.ms)/r.ms.length),fmt(sum(r.ms)/1000,5),fmt(r.steps/(t.g?250:20),3),r.ms.join('|')])) )])
+let saved;
+window.onbeforeprint=()=>{saved=Array.from($('scope').children).findIndex(b=>b.classList.contains('on'));scope(0)}
+window.onafterprint=()=>scope(saved||0)
+$('print').onclick=()=>window.print()
+</script></html>
