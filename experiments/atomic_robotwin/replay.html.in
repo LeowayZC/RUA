@@ -25,12 +25,16 @@ video{display:block;width:100%;max-height:73vh;border-radius:12px;background:#09
 <div id="rounds"></div><div id="detail"></div></section>
 <section><h2>同一初态下的结果</h2><div class="scroll"><table><thead><tr><th>模型</th><th>判定</th><th>轮数</th><th>单次均值</th><th>累计推理</th><th>动作执行</th><th>结束时间</th></tr></thead><tbody id="table"></tbody></table></div>
 <p id="id"></p></section>
-<section><h2>如何读这段回放</h2><p>每组从同一任务指令、布局、seed、预抓序列和物理初态开始。优先展示组内至少一个模型成功、五路均有完整动作记录的用例。样例用于观察动作差异，不能代表全量成功率。</p>
+<section><h2>如何读这段回放</h2><p>每组从同一任务指令、布局、seed、预抓序列和物理初态开始。优先选择有模型成功的初态。<span id="noHits"></span>样例用于观察动作差异，不能代表全量成功率。</p>
 <p>五路同时起步。回放总时长按各模型实际请求耗时与 250 Hz 物理执行时长相加，排除初始化、工具额外处理、渲染和录像开销。请求期间保持上一帧，先结束的模型停在末帧。右下角白线标出当前进度。颜色表示各路所处阶段。</p>
-<p>SPAR 使用请求发出时记录的物理步号。Fast 使用请求日志、录像时间戳和每轮控制步前后变化对齐，物理画面精度为 40 ms。相关工具名按轮次列出，工具内部各操作未单独计时。所有模型均使用原先的动作与轮数上限，稳定性判分窗口为 0.5 秒。</p></section></main>
+<p>SPAR 使用请求发出时记录的物理步号。Fast 使用请求日志、录像时间戳和每轮控制步前后变化对齐，物理画面精度为 40 ms。相关工具名按轮次列出，工具内部各操作未单独计时。所有模型均使用原先的动作与轮数上限，<span id="criteria">稳定性判分窗口为 0.5 秒。</span></p></section></main>
 <script>
 const data=/*PAYLOAD*/, el=id=>document.getElementById(id), video=el('player'), $=(id,t)=>el(id).textContent=t;
-const names=data.names,tasks=data.tasks,abbr=['Fast 27B','Fast 9B','RL-Fast','CoSFT','CPT'],cn=['抓瓶','放杯','开门','按压','交接','敲击'];
+const names=data.names,tasks=data.tasks,abbr=['Fast 27B','Fast 9B','RL-Fast','CoSFT','CPT'],cn={Pick:'抓瓶',Place:'放杯',Open:'开门',Press:'按压',Handover:'交接',Strike:'敲击',Pour:'倾倒',Scan:'扫码',Fill:'灌装',Scoop:'舀取',Dip:'浸入'};
+if(tasks.some(t=>t.key.startsWith('Scan_'))){
+ $('criteria','扫码需连续对准至少 0.30 秒且至少 8 次正确解码，其他技能稳定性判分窗口为 0.5 秒。浸入只测几何深度，倾倒、灌装和舀取使用离散颗粒。');
+ $('noHits','灌装与浸入在本批中没有成功局，分别选取接近喷口和接近目标深度的实例。');
+}
 let a,model=0,round=-1;
 function btn(id,text,fn){const x=document.createElement('button');x.textContent=text;x.onclick=fn;el(id).appendChild(x);return x}
 function mark(id,k){Array.from(el(id).children).forEach((x,i)=>x.classList.toggle('active',i===k))}
@@ -39,8 +43,9 @@ function seek(t){if(!a.video)return;video.currentTime=Math.max(0,t);video.playba
 function label(r){return r.success?'成功':({turn_limit:'轮次用尽',episode_over:'步数用尽',finish:'提前结束'}[r.end]||'未通过')}
 function detail(j){
  const r=a.rows[model];round=j;mark('rounds',j);
+ const act=((r.calls[j+1]?.step ?? r.steps)-r.calls[j].step)/250;
  const tools=r.calls[j].tools.join(' → ')||'无工具记录';
- $('detail','第 '+(j+1)+' 轮　'+sec(r.jumps[j])+' 开始　·　推理 '+r.ms[j].toFixed(0)+' ms　·　'+(model<2?'工具':'动作指令')+' '+tools+'　·　轮末状态 '+r.snapshot[j+1]);
+ $('detail','第 '+(j+1)+' 轮　'+sec(r.jumps[j])+' 开始　·　推理 '+r.ms[j].toFixed(0)+' ms　·　执行 '+sec(act)+'　·　'+(model<2?'工具':'动作指令')+' '+tools+'　·　轮末状态 '+r.snapshot[j+1]);
 }
 function selectModel(i){
  model=i;mark('models',i);el('rounds').replaceChildren();
@@ -49,7 +54,14 @@ function selectModel(i){
 function update(){
  let t=video.currentTime||0;$('clock',a.video?sec(t):'');
  let r=a.rows[model],j=r.jumps.filter(x=>x<=t+.001).length-1;j=Math.max(j,0);
- if(round!==j)detail(j)
+ if(round!==j)detail(j);
+ a.rows.forEach((row,k)=>{
+   const idx=Math.max(0,row.jumps.filter(x=>x<=t+1e-6).length-1);
+   const done=t>=row.elapsed, wait=t<row.jumps[idx]+row.ms[idx]/1000;
+   const node=el('phase'+k);
+   node.textContent=done?'已结束':'第 '+(idx+1)+' 轮 · '+(wait?'推理':'执行');
+   node.style.color=done?'#516677':wait?'#066490':'#925209';
+ })
 }
 function show(i){
  video.pause();a=tasks[i];let [skill,layout,seed]=a.key.split('_');
@@ -63,12 +75,12 @@ function show(i){
  a.rows.forEach((r,k)=>{
   let b=btn('cards','',()=>{selectModel(k);seek(r.elapsed-6)});
   let result='<em class="'+(r.success?'':'fail')+'">'+label(r)+'</em>';
-  b.innerHTML='<span class="row"><b>'+abbr[k]+'</b>'+result+'<b>'+sec(r.elapsed)+'</b></span><span class="track"><i style="width:'+100*r.infer/max+'%"></i><i class="act" style="width:'+100*r.exec/max+'%"></i></span><small>推理 '+sec(r.infer)+'　执行 '+sec(r.exec)+'</small>';
+  b.innerHTML='<span class="row"><b>'+abbr[k]+'</b>'+result+'<b>'+sec(r.elapsed)+'</b></span><span class="track"><i style="width:'+100*r.infer/max+'%"></i><i class="act" style="width:'+100*r.exec/max+'%"></i></span><span class="row"><small>推理 '+sec(r.infer)+'　执行 '+sec(r.exec)+'</small><small id="phase'+k+'"></small></span>';
   const tr=el('table').insertRow();[names[k],result,r.turns,(r.infer*1000/r.turns).toFixed(0)+' ms',sec(r.infer),sec(r.exec),sec(r.elapsed)].forEach(x=>tr.insertCell().innerHTML=x)
- });selectModel(0)
+ });selectModel(Math.max(0,a.rows.findIndex(r=>r.success)))
 }
 video.ontimeupdate=update;el('restart').onclick=()=>seek(0);el('back').onclick=()=>seek(video.currentTime-5);
 abbr.forEach((x,i)=>btn('models',x,()=>selectModel(i)));
-tasks.forEach((t,i)=>btn('tasks',cn[i]+'  '+t.key.split('_')[0],()=>show(i)));
+tasks.forEach((t,i)=>btn('tasks',cn[t.key.split('_')[0]]+'  '+t.key.split('_')[0],()=>show(i)));
 show(Math.max(0,tasks.findIndex(t=>t.key.split('_')[0]===location.hash.slice(1))))
 </script></html>

@@ -3,6 +3,7 @@
 import bisect
 import hashlib
 import json
+import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import sys
@@ -28,12 +29,45 @@ CASES = {
 }
 
 
+TOOLS5 = {
+    "Pour_2_100000": ("将红杯里的球倒进蓝筐", "至少 4 颗入筐 · 其余留杯 · 不外洒"),
+    "Scan_0_100002": ("扫描桌上的二维码", "距离 10–16 cm · 对准并读对至少 8 次"),
+    "Fill_1_100002": ("将红杯移至喷口下接取", "杯子保持正立 · 完整接住 8 颗球"),
+    "Scoop_1_100000": ("用红勺舀起黄色球", "贴桌装入 · 抬高 30 mm 并保留至少 2 颗"),
+    "Dip_2_100002": ("将探头浸入杯中", "端点位于杯内 · 低于蓝色平面 30–68 mm"),
+}
+if os.getenv("RUA_TOOLS5") == "1":
+    CASES = TOOLS5
+
+
 def read(p):
     return json.loads(p.read_text())
 
 
 def lines(p):
     return list(map(json.loads, p.read_text().splitlines()))
+
+
+def request_gaps(ts, requests, base):
+    """Intersect all feasible clock offsets, rejecting ambiguous frame assignments."""
+    candidates = [(base - 0.02, base + 1.1, ())]
+    for q in requests:
+        left, right = q["t"] - q["seconds"], q["t"]
+        valid = []
+        for low, high, indices in candidates:
+            start = max(0, bisect.bisect_left(ts, low + right - 0.025) - 1)
+            stop = min(len(ts) - 1, bisect.bisect_right(ts, high + left + 0.025))
+            for i in range(start, stop):
+                a = max(low, ts[i] - left - 0.025)
+                b = min(high, ts[i + 1] - right + 0.025)
+                if a <= b:
+                    valid.append((a, b, indices + (i,)))
+        if not valid:
+            raise ValueError("inconsistent recording clock")
+        candidates = valid
+    if len(candidates) != 1:
+        raise ValueError("ambiguous request alignment")
+    return candidates[0][2]
 
 
 def fast_calls(folder, r, clock):
@@ -49,23 +83,13 @@ def fast_calls(folder, r, clock):
         .replace(tzinfo=timezone(timedelta(hours=8)))
         .timestamp()
     )
-    low, high = base - 0.02, base + 1.1
-    starts = []
+    starts = [clock[i][0] for i in request_gaps(ts, requests, base)]
     for j, (q, c) in enumerate(zip(requests, cells)):
         assert (
             q["status"] == 200
             and abs(q["seconds"] * 1000 - r["ms"][j]) < 1e-6
             and c["turn"] == j + 1
         )
-        left, right = q["t"] - q["seconds"], q["t"]
-        i = bisect.bisect_right(ts, base + 0.5 + (left + right) / 2) - 1
-        if i < 0 or i >= len(ts) - 1:
-            raise ValueError("request outside recording")
-        low = max(low, ts[i] - left - 0.025)
-        high = min(high, ts[i + 1] - right + 0.025)
-        starts.append(clock[i][0])
-    if low > high:
-        raise ValueError((folder, "inconsistent clock", low - high))
     out = []
     prev = 0
     for j, c in enumerate(cells):
@@ -106,6 +130,22 @@ def spar_calls(folder, r):
 
 
 def state(skill, x, initial, j):
+    if skill in ("Pour", "Fill", "Scoop", "Scan", "Dip"):
+        grip = "夹持中断" if j.broken else ("夹持" if x["hold"] else "未夹稳")
+        if skill == "Pour":
+            return f"{grip} · 杯内 {len(x['kept'])} · 入筐 {len(x['received'])}/5"
+        if skill == "Fill":
+            status = "已对准" if x["under"] else "未对准"
+            return f"{grip} · {status} · 接住 {len(x['kept'])}/{x['dose']}"
+        if skill == "Scan":
+            status = "对准" if x["aligned"] else "偏离"
+            return f"{grip} · {status} · 读对 {getattr(j, 'reads', 0)} 次"
+        if skill == "Scoop":
+            return (
+                f"{grip} · {len(x['kept'])} 颗 · 离桌 {round(x['clearance'] * 1000)} mm"
+            )
+        status = "口内" if x["inside"] else "口外"
+        return f"{grip} · {status} · 深度 {x['depth'] * 1000:+.0f} mm"
     if skill == "Pick":
         return (
             "双指夹持" if x["hold"] else "未夹稳"

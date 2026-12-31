@@ -122,7 +122,11 @@ def base(key, items, total):
     d.line((x + 20, y + 345, x + 588, y + 345), fill="#35505d", width=2)
     label(img, x + 20, y + 382, "达标条件", 20, OK)
     label(img, x + 20, y + 422, rule, 24)
-    label(img, x + 20, y + 461, "满足条件后须通过 0.5 秒稳定性检查", 20, MUTE)
+    note = {
+        "Scan": "持续对准 ≥ 0.30 秒 · 读头图像实际解码",
+        "Dip": "稳定 0.5 秒 · 负值表示高于液面 · 仅测几何",
+    }.get(name, "满足条件后须通过 0.5 秒稳定性检查")
+    label(img, x + 20, y + 461, note, 20, MUTE)
     label(img, x + 20, y + 514, "计时包含模型请求和仿真动作。", 19, MUTE)
     label(img, x + 20, y + 548, "不计工具处理和渲染。结束后画面定格。", 19, MUTE)
     return img

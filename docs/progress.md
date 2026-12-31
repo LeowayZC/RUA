@@ -2,7 +2,14 @@
 
 通过 `git log -1 -- docs/progress.md` 查询本次交接的提交和时间。每轮工作更新本页，历史记录保留在 Git 中。
 
-## 当前交接 · RoboTwin 五项工具使用配对实测
+## 当前交接 · RoboTwin 五项工具使用同步回放
+
+2026-12-31，基于 `ec428a8db3d0d753ad9a00f0b38157905b921093` 的五模型实测，在 `work/rt-tools5-replay-mac` 制作[五组工具使用回放](../experiments/atomic_robotwin/REPLAY.md#五项工具使用回放)。模型、两个子模块、预抓与判分沿用下方版本，未重新推理。
+
+- 25 个源片、903 次模型请求、34,306 帧成片。倾倒、扫码、舀取各含一个成功样例，灌装和浸入仅有失败对照。同步回放计入请求等待和物理执行，排除渲染及工具额外处理。Fast 短请求用全局偏移区间求解，拒绝存在歧义的帧位置。
+- 使用 `bash scripts/check.sh`、`paired_replay.py`、`render_replay.py` 和 `replay_report.py` 核验配对、时间轴、完整解码及浏览器切换和逐轮跳转。私有 HTML 与五个成片需在同一目录。可继续按同一初态分析失败动作。
+
+## 既往记录 · RoboTwin 五项工具使用配对实测
 
 2026-12-31，基于 `3c063985a35853052684224fd96c1e049b231d41` 在 `work/rt-tools5-mac` 完成[倾倒、扫码、接取、舀取和浸入](../experiments/atomic_robotwin/TOOLS5.md)。Fast-RUA 为 `5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1`，PyRUA-Lean 为 `fbabc0e341b0aad39cde12dd5c49e34a112846b3`（未运行）。SPAR 2a12a9b，模型与部署沿用无时限复评。
 

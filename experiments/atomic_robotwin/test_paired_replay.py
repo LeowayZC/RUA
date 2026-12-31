@@ -1,5 +1,5 @@
 import unittest
-from paired_replay import FPS
+from paired_replay import FPS, request_gaps
 from render_replay import spans, frames
 
 
@@ -36,3 +36,16 @@ class Timing(unittest.TestCase):
         self.r["calls"][1]["step"] = 45
         with self.assertRaises(ValueError):
             list(spans(self.r))
+
+
+class RequestClock(unittest.TestCase):
+    def test_short_request_late_epoch(self):
+        # The first pause pins the recording offset above 0.9 s.
+        requests = [dict(t=3, seconds=1.0), dict(t=5, seconds=0.3)]
+        self.assertEqual(request_gaps([0, 2.95, 4.1, 5.5, 6.2], requests, 0), (1, 3))
+
+    def test_reject_missing_or_uncertain_gap(self):
+        with self.assertRaisesRegex(ValueError, "ambiguous"):
+            request_gaps([0, 1, 2], [dict(t=0.8, seconds=0.2)], 0)
+        with self.assertRaisesRegex(ValueError, "inconsistent"):
+            request_gaps([0, 1, 2], [dict(t=1.7, seconds=1.6)], 0)
