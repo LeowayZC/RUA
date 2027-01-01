@@ -212,9 +212,10 @@ async def control(a, model, port, limit):
     stream = HandStream(a.names, a.lim, dict(zip(a.names, np.degrees(a.start[36:58]))))
     decisions = []
     async with StreamingPolicyClient(f"ws://127.0.0.1:{port}") as policy:
-        await policy.start(TASKS[a.diag - 1], seed=a.s)
+        task = a.description if a.t else TASKS[a.diag - 1]
+        await policy.start(task, seed=a.s)
         for j in range(limit):
-            text = stream.prompt(a.state(), TASKS[a.diag - 1])
+            text = stream.prompt(a.state(), task, formal=bool(a.t))
             start = time.monotonic()
             try:
                 answer = await policy.chat(text, enable_thinking=False)

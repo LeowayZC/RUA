@@ -125,7 +125,11 @@ class Dex:
         val = float(finite(value))
         if not 0 <= val <= 1:
             raise ValueError("opening must be in [0,1]")
-        if self.t >= 7 and abs(val - self.pregrip) < 0.01:
+        if (
+            self.t
+            and abs(val - self.pregrip) < (0.01 if self.t >= 7 else 1e-5)
+            and np.allclose(self.d.ctrl[36:], self.u0[36:], rtol=0, atol=1e-9)
+        ):
             return self.u0[36:].copy()
         return self.open * val + self.curl * (1 - val)
 

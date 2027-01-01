@@ -20,8 +20,14 @@ class Pilot(Session):
     proxy = "rua_harness.sharpa_proxy"
 
     def __init__(self, a):
-        super().__init__({"task_name": f"D{a.diag:02}", "eval_seed": a.s})
+        super().__init__(
+            {
+                "task_name": f"T{a.t:02}-L{a.l}" if a.t else f"D{a.diag:02}",
+                "eval_seed": a.s,
+            }
+        )
         self.a = a
+        self.link = None
         self.done = False
         self.seen = []
         self.requests = []
@@ -75,16 +81,22 @@ class Pilot(Session):
         return header(self.a)
 
     def prompt_folder(self):
-        if self.bench == "robotwin" and self.a.diag:
+        if self.bench == "robotwin" and self.a.locked:
             return "sharpa_free"
         return super().prompt_folder()
 
     def card(self, s):
+        if self.a.t:
+            return "# Task card\nInstruction: " + self.instruction + "\n" + EXTRA, {}
         return (
             "# Task card\n\nInstruction (from the benchmark; it is authoritative): "
             + repr(TASKS[self.a.diag - 1])
             + "\nTask: D%02d (Sharpa free-space control)\n" % self.a.diag
-            + ("Use robot.hand for the right fingers." if self.prompt_folder() == "sharpa_free" else EXTRA)
+            + (
+                "Use robot.hand for the right fingers."
+                if self.prompt_folder() == "sharpa_free"
+                else EXTRA
+            )
             + "\n"
             + self.instruction,
             {},
@@ -123,13 +135,19 @@ class Pilot(Session):
                 if op == "state":
                     op = "get_hand_state"
                 if op == "move_fingertip" and (
-                    len(args) > 2 or np.shape(args[1] if len(args) == 2 else kw.get("position_mm")) != (3,)
+                    len(args) > 2
+                    or np.shape(args[1] if len(args) == 2 else kw.get("position_mm"))
+                    != (3,)
                 ):
-                    raise ValueError("move_fingertip(finger, [x,y,z]) takes wrist mm. Use set_joint(joint, angle) for degrees.")
+                    raise ValueError(
+                        "move_fingertip(finger, [x,y,z]) takes wrist mm. Use set_joint(joint, angle) for degrees."
+                    )
                 try:
                     return a.command(op, *args, **kw)
                 except KeyError as e:
-                    raise ValueError("Unknown key. Read robot.state().hand['joints_deg'] for joint names.") from e
+                    raise ValueError(
+                        "Unknown key. Read robot.state().hand['joints_deg'] for joint names."
+                    ) from e
             if name == "depth":
                 return a.view(args[0], True)
             if name == "wait":
@@ -138,6 +156,42 @@ class Pilot(Session):
                 return a.command(
                     "wait", int(args[0] * (40 if self.bench == "franka" else 200))
                 )
+            if (
+                name in ("goto", "home", "gripper")
+                and a.t
+                and not a.locked
+                and self.bench != "franka"
+            ):
+                from fastchain import Link
+
+                if self.link is None:
+                    self.link = Link(a)
+                return self.link.move(name, args, kw)
+            if (
+                name in ("goto", "home")
+                and self.bench == "franka"
+                and a.t
+                and not a.locked
+            ):
+                from scipy.spatial.transform import Rotation as Rot
+
+                p, R = tcp(a.d)
+                u = a.d.ctrl.copy()
+                if name == "home":
+                    u[29:36] = a.u0[29:36]
+                else:
+                    if args[0] is not None:
+                        p = np.asarray(args[0], float)
+                    if kw.get("by") is not None:
+                        p = p + np.asarray(kw["by"], float)
+                    if kw.get("rpy_deg") is not None:
+                        R = Rot.from_euler(
+                            "xyz", kw["rpy_deg"], degrees=True
+                        ).as_matrix()
+                    u[29:36] = a.wrist_ik(p, R)
+                if not kw.get("dry_run"):
+                    a.trajectory(u, int(1000 * (kw.get("duration") or 1.0)))
+                return self.dispatch("state", (), {})
             if name == "gripper":
                 if self.bench == "franka":
                     args = ("right", *args)
@@ -167,15 +221,9 @@ class Pilot(Session):
                         s: RR.ArmStatus(
                             s,
                             tuple(tcp(a.d, s)[0]),
-                            tuple(
-                                np.degrees(
-                                    __import__("scipy")
-                                    .spatial.transform.Rotation.from_matrix(
-                                        tcp(a.d, s)[1]
-                                    )
-                                    .as_euler("xyz")
-                                )
-                            ),
+                            __import__(
+                                "rua_harness.motion.driver", fromlist=["display_angles"]
+                            ).display_angles(tcp(a.d, s)[1]),
                             a.aperture() if s == "right" else 1.0,
                             a.aperture() if s == "right" else 1.0,
                             None,
@@ -227,7 +275,7 @@ class Pilot(Session):
                 )
             if name in ("goto", "home"):
                 raise ValueError(
-                    "arm locked for free-space test. Finger control is available as robot.hand.set_joint(joint,angle), robot.hand.set_joint_positions({joint:degrees,...}), robot.hand.flex_finger(finger,amount), robot.hand.open_hand(), robot.hand.wait(ms)."
+                    "arm locked for this task. Finger control is available as robot.hand.set_joint(joint,angle), robot.hand.set_joint_positions({joint:degrees,...}), robot.hand.flex_finger(finger,amount), robot.hand.open_hand(), robot.hand.wait(ms)."
                 )
             raise ValueError("unknown operation")
         finally:

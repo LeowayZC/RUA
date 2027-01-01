@@ -12,7 +12,14 @@ TASKS = [
 ]
 
 
+CURRENT = None
+
+
 def make(diag, seed):
+    if CURRENT is not None:
+        if (diag, seed) != (CURRENT.t, CURRENT.s):
+            raise RuntimeError("episode mismatch")
+        return CURRENT
     a = Dex(diag=diag, s=seed)
     if diag == 6:
         a.d.ctrl[36:] = 0.5 * (a.open + a.curl)
@@ -25,6 +32,8 @@ def make(diag, seed):
 
 
 def header(a):
+    if a.t:
+        return a.description + " Current measured hand: " + str(a.state())
     return (
         TASKS[a.diag - 1]
         + " The right wrist and arm are locked, left side is disabled. Only the right Sharpa hand can move. No object. No need to move the wrist. Finger angles are absolute degrees. Wait in simulation after acting. Current measurements: "
@@ -33,6 +42,10 @@ def header(a):
 
 
 def passed(a):
+    if a.t:
+        from formal import solved
+
+        return solved(a)
     if len(a.q) < 600:
         return False
     # Diagnostics are sampled at 200 Hz.

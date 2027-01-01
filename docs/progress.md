@@ -2,7 +2,13 @@
 
 通过 `git log -1 -- docs/progress.md` 查询本次交接的提交和时间。每轮工作更新本页，历史记录保留在 Git 中。
 
-## 当前交接 · Sharpa 双模型 P0 修复及配对复测
+## 当前交接 · Sharpa 正式首轮已启动
+
+2027-01-01，work/sharpa-formal-v1-mac，基于 816e8ded956d7aca51b4f9990ab29000c3f4f2f6。Fast-RUA 5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1 和 PyRUA-Lean fbabc0e341b0aad39cde12dd5c49e34a112846b3 均未修改，后者不参评。按最新决定结束预检阶段，不补缺失预检，不再按模型调优。[正式协议、运行与复核](../experiments/dexterity/sharpa/FORMAL.md)。8 系统各 180 局。已核对 180 个配对起点、服务配置和首批两条完整控制回放。Fast 9B 有上下文超限待复核。保持独立队列，勿重复发车或覆盖待复核局。
+
+验证使用 check_motion、audit_first、六项适配与配对单元测试及 bash scripts/check.sh。下一步跟踪八系统的覆盖、服务异常、配对结果和恢复事件。结果未齐，保留工作分支及稳定主线。
+
+## 既往记录 · Sharpa 双模型 P0 修复及配对复测
 
 2027-01-01，工作分支 work/sharpa-p0-fix-mac，基于 `5257b3cc1717430fa279e2c3139a33d01310414f`。两基线子模块保持下述完整版本，Ora 沿用 `48ba49cf069f6ad93f2c7ff2f89a056604aaecf9`。保留原生工具与推理方式，为固定腕臂单独加载硬件说明，增加关节状态、Ora 指令校验与手形保持。[配对记录与复现步骤](../experiments/dexterity/sharpa/CONTROL.md)。Fast 9B 从 2/18 到 3/18，Ora 从 2/18 到 6/18，仅定角和复位有通过。使用 prepare_hand、screen、control_replay、control_comparison，六项新增单元测试和 bash scripts/check.sh 通过。72 局新旧记录复判一致，原判分未改。
 

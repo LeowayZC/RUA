@@ -57,7 +57,9 @@ class HandStream:
                 self.mode = "hold"
             elif key in ("hand_action", "from_start_deg"):
                 goal = validate(
-                    value, self.names, self.limits,
+                    value,
+                    self.names,
+                    self.limits,
                     self.initial if key == "from_start_deg" else None,
                 )
                 self.targets.update(goal)
@@ -71,21 +73,36 @@ class HandStream:
             self.feedback = "rejected " + str(exc)[:48]
         return self.targets.copy()
 
-    def prompt(self, state, task):
+    def prompt(self, state, task, *, formal=False):
         def vector(angles):
-            return json.dumps([round(angles[k], 3) for k in self.names], separators=(",", ":"))
+            return json.dumps(
+                [round(angles[k], 3) for k in self.names], separators=(",", ":")
+            )
 
         return (
-            "Control the Sharpa right fingers only. Wrist locked. Return exactly one JSON object. "
+            (
+                "Control the Sharpa right fingers. Wrist constraints are in the task. "
+                if formal
+                else "Control the Sharpa right fingers only. Wrist locked. "
+            )
+            + "Return exactly one JSON object. "
             'Use {"hand_action":{...}} for absolute joint angles in degrees, '
             'or {"from_start_deg":{...}} for signed changes from the initial angles. '
             "Map exact joint names to numbers. Omit unchanged joints. "
             'Use {"mode":"hold"} to keep targets or {"mode":"native_grip"} to resume coupled grip. '
             "Rejected commands retain the previous mode and targets. "
-            "Joint order: " + ",".join(self.names)
-            + ". Start degrees: " + vector(self.initial)
-            + ". Actual degrees: " + vector(state["joints_deg"])
-            + ". Touch: " + json.dumps(state["contacts"], separators=(",", ":"))
-            + ". Mode: " + self.mode + ". Last command: " + self.feedback
-            + ". Task: " + task
+            "Joint order: "
+            + ",".join(self.names)
+            + ". Start degrees: "
+            + vector(self.initial)
+            + ". Actual degrees: "
+            + vector(state["joints_deg"])
+            + ". Touch: "
+            + json.dumps(state["contacts"], separators=(",", ":"))
+            + ". Mode: "
+            + self.mode
+            + ". Last command: "
+            + self.feedback
+            + ". Task: "
+            + task
         )
