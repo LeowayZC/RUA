@@ -74,12 +74,17 @@ class Pilot(Session):
     def instruction(self):
         return header(self.a)
 
+    def prompt_folder(self):
+        if self.bench == "robotwin" and self.a.diag:
+            return "sharpa_free"
+        return super().prompt_folder()
+
     def card(self, s):
         return (
             "# Task card\n\nInstruction (from the benchmark; it is authoritative): "
             + repr(TASKS[self.a.diag - 1])
             + "\nTask: D%02d (Sharpa free-space control)\n" % self.a.diag
-            + EXTRA
+            + ("Use robot.hand for the right fingers." if self.prompt_folder() == "sharpa_free" else EXTRA)
             + "\n"
             + self.instruction,
             {},
@@ -114,7 +119,17 @@ class Pilot(Session):
             if self.done:
                 raise ValueError("task already over")
             if name.startswith("hand."):
-                return a.command(name[5:], *args, **kw)
+                op = name[5:]
+                if op == "state":
+                    op = "get_hand_state"
+                if op == "move_fingertip" and (
+                    len(args) > 2 or np.shape(args[1] if len(args) == 2 else kw.get("position_mm")) != (3,)
+                ):
+                    raise ValueError("move_fingertip(finger, [x,y,z]) takes wrist mm. Use set_joint(joint, angle) for degrees.")
+                try:
+                    return a.command(op, *args, **kw)
+                except KeyError as e:
+                    raise ValueError("Unknown key. Read robot.state().hand['joints_deg'] for joint names.") from e
             if name == "depth":
                 return a.view(args[0], True)
             if name == "wait":
@@ -145,7 +160,7 @@ class Pilot(Session):
                         opening=a.aperture(),
                         hand=a.state(),
                     )
-                return RR.Status(
+                status = RR.Status(
                     a.tick,
                     None,
                     {
@@ -171,6 +186,9 @@ class Pilot(Session):
                         for s, i in [("right", 29), ("left", 0)]
                     },
                 )
+                status.hand = a.state()
+                status.right.hand = status.hand
+                return status
             if name == "task":
                 return self.instruction
             if name == "image":

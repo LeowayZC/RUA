@@ -13,7 +13,7 @@ D01 右食指 PIP 绝对 20°±3°，其余关节较起点变化 ≤5°。D02 �
 |Fast-RUA-9B-SFT|vLLM TP1，DFlash|原生 Episode、持久 Python 会话、SAM3。隔离副本追加 robot.hand 和硬件说明|
 |Fast-RUA-27B-SFT、RL、Real|vLLM TP2，DFlash2|SFT 与 RL 用双臂接口，Real 用单臂代理和提示。诊断不接真机驱动|
 |SPAR-9B-CoSFT、SPAR-9B-RL-RoboDojo|官方 full_context 配置，vLLM TP1 BF16，fast 模式|保留 RoboDojo 控制量和四个必填字段。可额外提供 right_hand 关节映射。优先通过原始解析器|
-|Ora-BF16|SGLang TP1，配套 BF16 DFlash2，64K，单会话|三相机、20 维实测状态、原生五步动作块。独立关节指令仅从显式 chat 接收，禁用思考。只接受完整合法 JSON。没有合法指令时仅使用原生夹爪标量，记录通道|
+|Ora-BF16|SGLang TP1，配套 BF16 DFlash2，64K，单会话|三相机、20 维实测状态、原生五步动作块。独立关节指令仅从显式 chat 接收，禁用思考。只接受完整合法 JSON。初始由原生开合控制。P0 修复后，指关节接管时拒绝指令仍保持原目标，显式切换后才恢复原生开合|
 |RUA-R1 最终版|模型卡支持的 vLLM TP2，128K，115K 压缩，保留 10/4/4|RPent 的原生 rollout、工具、历史及校验。execute_actions 增加 set_hand，每批至多四步|
 
 Fast 保留 40 轮上限。RPent 上限 100 轮。诊断中的 SPAR、Ora 由评测环境在 45 个决策或动作段处停止。该设置是本地诊断规则，不能视作源模型设置。SPAR 在环境结束时停止，预填 JSON，温度 0.5，top_p 0.95。Ora 手指和原生动作分别计时，act 可在内部继续生成。早期重复向指令和动作两路提供图像导致上下文耗尽。该次无效记录已隔离，后续每轮只随 act 提交一次图像。没有尝试执行模型自由文本或中间推理。独立关节有效不等于该段控制产生了正确动作。
@@ -23,10 +23,51 @@ Fast 保留 40 轮上限。RPent 上限 100 轮。诊断中的 SPAR、Ora 由评
 以 RUA 的两个固定子模块为准，使用 Fast-RUA 5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1。另需已获授权的 SPAR 源码快照 2a12a9b7041ec53b7ace11a1a557125be88ee02065801d60ce0c1497245883fd、Ora 48ba49cf069f6ad93f2c7ff2f89a056604aaecf9、RPent b732f225c7426f4334b52de2cba3b49a07ff9e3a。使用隔离的上游软件环境。Ora 推理端锁定 SGLang acdd459769ff56efdf663836657d6b1c4ed5b80d，草稿权重版本 edc254f2a90b2c44d5eaeb570988ac6c915742d4。RUA-R1 的服务和 27B 的完整测试仍待验证。
 
 1. DEX_ARM 指向受限环境中原始 58 执行器的 R1 场景 MJB。按 P1 设置场景依赖。执行 `python basischeck.py`，核验 18 个脚本结果。不要把这些脚本注册为模型工具。
-2. 在 Fast-RUA 隔离副本的 rua_harness 包中增加 sharpa_proxy.py 和 real_proxy.py。分别在 robotwin 和 franka 的提示目录追加同一份硬件说明，内容见 fastpilot.EXTRA，保留原提示文件。将副本的 src 加入导入路径。将 SPAR 指向源代码根目录。其余家族分别在导入路径包含对应上游仓库的环境中启动。服务仅监听回环地址。SAM3 使用本地 19532 端口。
+2. 在 Fast-RUA 隔离副本的 rua_harness 包中增加 real_proxy.py。对 franka 使用 fastpilot.EXTRA 作为追加硬件说明。双臂锁腕预检在本目录执行 `python prepare_hand.py "$FAST_COPY"`（FAST_COPY 指向包含 src 和 prompts 的隔离 harness 根目录），从该副本读取上游提示、安装 sharpa_proxy.py 并生成独立的 sharpa_free 提示目录。保留原始 robotwin 和 franka 文件。将副本的 src 加入导入路径。将 SPAR 指向源代码根目录。其余家族分别在导入路径包含对应上游仓库的环境中启动。服务仅监听回环地址。SAM3 使用本地 19532 端口。
 3. 通过 `python screen.py MODEL PORT OUTPUT` 运行各自服务。模型别名见 progress_html.MODELS。Ora 使用 WebSocket。首个记录必须在有效模型请求返回后写入。请求异常、解码错误和任务失败须分开核对。执行 `python progress_html.py OUTPUT status.html` 生成静态快照。不要将原始日志放入公开仓库。
 4. 待所有控制预检完成后核对模型、任务、起点及异常。正式集单独建目录，不能将脚本、适配探针、诊断局并入成绩。运动控制、全套模型实测和失败恢复仍需后续交接。
 
-## 阶段记录
+## 原始预检记录
 
 2027-01-01，双 RTX PRO 5000 72 GB。固定手指脚本通过 18/18。Fast-RUA-9B-SFT 完成 18 局，通过 D03 和 D06 各一次，685 个请求，16 局用完回复轮数。Ora-BF16 完成 18 局，通过 D06 两次，16 局用完动作段，执行了 748 个动作段。指定关节的独立协议测试通过 9/9，模型自主输出的合法关节指令仅覆盖 7 个段，其余 741 个使用原生开合。协议测试在 chat 带图条件下做过，不能外推为正式任务成功。这里不提供跨模型排名。
+
+## P0 修复后双模型复测
+
+首轮基线来自提交 `5257b3cc1717430fa279e2c3139a33d01310414f`。本轮只运行 Fast-RUA-9B-SFT 和 Ora-BF16。沿用同一个 R1 模型、初态生成、动作延时、物理步长、实测判分、三秒保持与轮次上限。保留原模型精度、加速、图像提供方式和推理时钟。独立目录避免旧结果被跳过或回填。不得运行正式队列。
+
+- Fast 使用上游的预检提示目录扩展点，加载适用于锁腕环境的设备说明，沿用 Python 会话、相机、感知和原有工具。右手读数从 `robot.state().hand`、`robot.state().right.hand` 和 `robot.hand.get_hand_state()` 获取。原有手臂字段保留。指尖坐标与关节角参数混用时返回用途和单位。未提供按题编写的示范或动作答案。
+- Ora 接收 `hand_action` 绝对角或 `from_start_deg` 相对初态增量。均为按关节名称索引的度数映射，重复发送同一相对目标不会逐轮累加。重复键、未知关节、非有限值或越界使整条指令无效。只有完整合规的目标才更新手形。明确的 `mode=hold` 可冻结当前设定值，`mode=native_grip` 交还开合控制。每局从原生模式开始。无效输出沿用当前模式，反馈给下一轮。保留 act 相机输入和完整动作块。
+- 本轮仅修改仿真预检的适配层。原始日志仅供内部核查。报告按执行块区分新指令与保留目标，不能将每次保留都算作新指令。时间指标按各自请求定义统计。该轮同时更新了多项接口，配对结果衡量系统整体变化，不能独立估计每个改动的贡献。
+
+在上文所述环境中用以下命令分别运行和核查。使用本地的服务端口变量。原版与复测目录均需含完整动作记录以及 Fast 的 cells 日志。报告要求 72 条记录完整且按系统、任务与 seed 唯一，初态按复建的位置、速度与控制目标核对。仅比较日志保留的末态角与判定，不能逐帧核验原始轨迹。
+
+```bash
+set -eu
+python -m unittest test_hand_protocol test_control_comparison
+python screen.py fast-rua-9b-sft "$FAST_PORT" "$NEW"
+python screen.py Ora-BF16 "$ORA_PORT" "$NEW"
+for side in old new; do
+  base="$OLD"
+  if [ "$side" = new ]; then base="$NEW"; fi
+  mkdir -p "$CHECK/$side"
+  for system in fast-rua-9b-sft Ora-BF16; do
+    for file in "$base/$system"/D??-s?.json; do
+      python control_replay.py "$file" > "$CHECK/$side/$system-$(basename "$file")"
+    done
+  done
+done
+python control_comparison.py "$CHECK" "$CHECK/report.html"
+```
+
+### 2027-01-01 配对结果
+
+两张 RTX PRO 5000 72 GB 各运行一套系统。每格为旧版通过数 → 本次通过数，各有 3 个起点。固定脚本和人为指定正确动作的实验不计分。
+
+|系统|定角|单指增量|五指顺序|对指|顺序触指|整手复位|合计|
+|---|---|---|---|---|---|---|---|
+|Fast-RUA-9B-SFT|0 → 1|0 → 0|1 → 0|0 → 0|0 → 0|1 → 2|2 → 3|
+|Ora-BF16|0 → 3|0 → 0|0 → 0|0 → 0|0 → 0|2 → 3|2 → 6|
+
+- Fast 增加 D01 s0 和 D06 s1，失去 D03 s0。共 616 次请求，平均 803 ms，原先 685 次、766 ms。原先 508/684 个代码执行单元报手臂锁定，本次 337/616。三局 D03 共 80 次 goto，均未下发手指动作。复位成功来自整手开合。
+- Ora 增加 D01 三局和 D06 s2。单次请求按 chat 和 act 分开统计，1,126 次、平均 577 ms，原先 1,496 次、292 ms。D05 的三局累计请求时间从 81.90 s 增至 388.08 s。去除这类后的单次均值为 290 → 305 ms，仅作解释。562 个执行块有 15 个新关节目标，均来自定角。其余 547 个仍在原生开合模式，其中 443 个 JSON 或数值错误，100 个关节名错误，2 个重复字段，2 个不满足单命令约定。复位都走了原生开合。模型未在关节接管后输出无效命令，保持和切回路径只由单元测试及固定动作验证。
+- 新旧 72 条回放全部与原末态角和原判定一致。复测中 Fast 15 局达到回复上限，Ora 12 局达到动作块上限，无服务异常作失败计入。独立控制的改善集中在 D01，不能推断对指或精细操作改善。保留早期累计偏移、顺序和测量边界问题供后续讨论。正式任务保持暂停。

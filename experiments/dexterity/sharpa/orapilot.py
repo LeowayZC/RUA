@@ -7,6 +7,7 @@ from ora.robot.client import Observation, StreamingPolicyClient, PolicyError
 from ora.utils.math_utils import rotmat_to_rot6d, rot6d_to_rotmat
 from basic import make, header, passed, TASKS
 from dex import tcp
+from hand_protocol import HandStream
 
 
 def observe(a, hello):
@@ -170,7 +171,7 @@ async def protocol(s):
         a.close()
 
 
-def chunk(a, actions, cmd, anchor):
+def chunk(a, actions, cmd, anchor, *, hold=False):
     if actions.shape != (5, 20) or not np.isfinite(actions).all():
         raise ValueError("invalid Ora actions")
     p, R = anchor
@@ -187,7 +188,7 @@ def chunk(a, actions, cmd, anchor):
         if cmd:
             for k, v in cmd.items():
                 u[36 + a.names.index(k)] = np.deg2rad(v)
-        else:
+        elif not hold:
             u[36:] = a.grip(1.0 - float(np.clip(row[19], 0, 1)))
         seq.append(u)
     # 5 native samples at 30 Hz, all anchored at the observation. Delay each effector independently.
@@ -208,31 +209,23 @@ async def control(a, model, port, limit):
     events = []
     req = []
     reason = "control_limit"
+    stream = HandStream(a.names, a.lim, dict(zip(a.names, np.degrees(a.start[36:58]))))
+    decisions = []
     async with StreamingPolicyClient(f"ws://127.0.0.1:{port}") as policy:
         await policy.start(TASKS[a.diag - 1], seed=a.s)
         for j in range(limit):
-            state = a.state()
-            text = (
-                "Right wrist locked. Actual degrees: "
-                + str(state["joints_deg"])
-                + ". Fingertip contact: "
-                + str(state["contacts"])
-                + ". Command: "
-                + TASKS[a.diag - 1]
-            )
+            text = stream.prompt(a.state(), TASKS[a.diag - 1])
             start = time.monotonic()
             try:
-                answer = await policy.chat(prompt(a, text), enable_thinking=False)
+                answer = await policy.chat(text, enable_thinking=False)
             except PolicyError as e:
                 if "context budget exhausted" not in str(e):
                     raise
                 reason = "native_context"
                 break
             req.append(time.monotonic() - start)
-            try:
-                cmd = parse_explicit(answer, a)
-            except (TypeError, ValueError, OverflowError):
-                cmd = {}
+            cmd = stream.accept(answer)
+            decisions.append(dict(mode=stream.mode, feedback=stream.feedback))
             a.advance(round(req[-1] * 1000))
             if passed(a):
                 reason = "success"
@@ -255,12 +248,13 @@ async def control(a, model, port, limit):
             if turn.actions is None:
                 reason = "closed"
                 break
-            miss = chunk(a, turn.actions, cmd, anchor)
+            miss = chunk(a, turn.actions, cmd, anchor, hold=stream.mode == "hold")
             events.append(
                 dict(
                     step=a.tick,
                     hand=cmd,
-                    mode="B" if cmd else "native_grip",
+                    mode=stream.mode,
+                    feedback=stream.feedback,
                     actions=turn.actions.tolist(),
                     miss=miss,
                     chat_s=req[-2],
@@ -277,6 +271,7 @@ async def control(a, model, port, limit):
         success=passed(a),
         end=reason,
         calls=events,
+        decisions=decisions,
         step=a.tick,
         measured=a.state(),
         requests=req,
