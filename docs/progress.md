@@ -2,7 +2,14 @@
 
 通过 `git log -1 -- docs/progress.md` 查询本次交接的提交和时间。每轮工作更新本页，历史记录保留在 Git 中。
 
-## 当前交接 · R1 场景 P0 复现
+## 当前交接 · Sharpa 右手 P1 物理验收
+
+2027-01-01，基于 `480be9b7f1238024d7cf1c08423b0883139dda5a`，分支 `work/sharpa-p1-mac`。沿用 P0 两个子模块版本。新增[十二项任务、固定控制器与判分](../experiments/dexterity/sharpa/README.md)。每项 3 档 × 5 起点，固定脚本 180/180 通过。每个起点重建后续 100 步与原广义位置逐值一致。每档首个起点共 36 条阳性及 108 条离线反例符合预期。12 段挑战档视频已完整解码。私有场景、初始化命令及录像未公开。
+
+- 使用 `scene.py`、`audit.py 5`、`negative.py` 和 `bash scripts/check.sh` 验收。曾修正静态夹具初始化、按键自重、滑轨间隙和圆柱固定脚本闭合量。无模型成绩，不能据此推断真机表现。
+- 后续按原生框架扩展手部接口，保留推理方式，先通过独立适配检查并完成六项基础测试。正式评测和恢复能力尚未验证。
+
+## 既往记录 · R1 场景 P0 复现
 
 2027-01-01，基于 `40fd7c4175e04a37f3a276dcad55ba41c5b69bc0`，分支 `work/sharpa-p0-replay-mac`。完成[历史右手搬杯回放及接触复核](../experiments/dexterity/P0.md)。Fast-RUA `5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1`、PyRUA-Lean `fbabc0e341b0aad39cde12dd5c49e34a112846b3` 未修改，未调用模型。
 
