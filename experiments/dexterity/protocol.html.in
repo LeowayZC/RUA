@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sharpa 灵巧手与精细操作｜九模型统一评测方案</title>
+<title>Sharpa 灵巧手与精细操作｜八模型统一评测方案</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f6;color:#172e3b;font:15px/1.72 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main,header>div,nav>div{max-width:1200px;margin:auto;padding:0 24px}header{background:#10303e;color:white;border-bottom:5px solid #5ed7bc}header>div{padding-block:38px 30px}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(28px,4vw,43px);line-height:1.3;letter-spacing:-1px}header p{color:#d5e6eb;max-width:840px;font-size:16px}small,.sm{color:#536d79;font-size:13px}strong,b{font-weight:660}header small,.k{letter-spacing:2px;font-size:12px;font-weight:bold;color:#007963;display:block;margin-bottom:9px}header small{color:#8de5ce}nav{position:sticky;top:0;background:white;box-shadow:0 1px 5px #152d3914;z-index:1}nav>div,.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}nav>div{flex-wrap:nowrap;overflow:auto;gap:26px}a{color:#006d68;text-underline-offset:4px}nav a{padding:13px 0;white-space:nowrap;font-weight:600;text-decoration:none;font-size:14px}nav a:hover{text-decoration:underline}section{margin:22px 0;padding:27px;border-radius:15px;border:1px solid #dce4e6;background:white;scroll-margin-top:64px}h2{font-size:24px;line-height:1.4}h3{font-size:17px}p:last-child{margin-bottom:0}.grid,.split,.stats,.duo{display:grid;gap:14px;grid-template-columns:repeat(3,1fr)}.split{grid-template-columns:1fr 1.1fr;align-items:center}.duo{grid-template-columns:1fr 1fr}.grid>div,.duo>div,.note,.stats>div{padding:17px;background:#f2f7f7;border-radius:10px;min-width:0}.stats{grid-template-columns:repeat(4,1fr);margin-top:23px}.stats>div{border:1px solid #ffffff30;background:#ffffff08;color:#cae1e4;font-size:13px}.stats b{display:block;color:white;font-size:27px;line-height:1.3}.note{border-left:4px solid #099a81;margin:15px 0}.warn{background:#fff7e8;border-color:#df9221;color:#704710}table{border-collapse:collapse;font-size:14px;width:100%;text-align:left}td,th{padding:11px 9px;border-bottom:1px solid #e2e9ea;vertical-align:top}th{background:#eff4f5;color:#48616b;white-space:nowrap;font-size:13px}td:first-child{font-weight:620}tr:last-child td{border:0}.scroll{overflow:auto;margin:14px 0}code{font-size:13px;background:#ecf2f3;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}button,.btn,select{background:white;border:1px solid #b7cecf;border-radius:7px;padding:8px 13px;font:inherit;font-size:14px;font-weight:600;color:#13535b;cursor:pointer}.fill,button:hover,.btn:hover{background:#006d63;color:white}svg{display:block;width:100%;max-width:540px;margin:auto}svg text{font-family:inherit}#models td:first-child,.nowrap{white-space:nowrap}#models td:nth-child(2){min-width:185px}#models td:last-child{min-width:180px}#tasks td:first-child{min-width:132px}#tasks td:nth-child(2){min-width:148px}#tasks td:nth-child(3){min-width:256px}#tasks td:last-child{min-width:152px}.pilot{color:#007567}#scores td{white-space:nowrap;padding:8px}input[type=checkbox]{accent-color:#088572}ul,ol{padding-left:1.3em;margin:8px 0}li{margin:6px 0}.legend{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;font-size:13px;font-weight:650}footer{margin:30px 0 50px;color:#576e78}#status{margin:10px 0;font-weight:620;color:#076854}#status.bad{color:#b33d20}details{margin-top:12px}summary{cursor:pointer;color:#006a60;font-weight:600}.wide{max-width:100%;border-radius:8px}video{background:#112735;width:100%}
 @media(max-width:860px){.split,.grid,.duo{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}main,header>div,nav>div{padding-inline:12px}section{padding:16px}nav>div{gap:16px}h2{font-size:21px}.stats>div{padding:12px}.stats b{font-size:23px}}
@@ -8,20 +8,20 @@
 </style>
 <header><div><small>RUA　 /　 DEXTERITY　　 01　 ·　 评审稿</small>
 <h1>Sharpa 灵巧手与精细操作评测</h1>
-<p>同一只右手、同一组起点、同一个物理裁判。检验模型能否选对手形，独立控制手指，在手内调整物体，并准确放稳。当前处于方案设计阶段，九个模型尚无本轮成绩。</p>
-<div class="stats"><div><b>9 款</b>4 款 9B · 5 款 27B</div><div><b>6 个维度</b>每维 2 个物理任务</div><div><b>180 组</b>每任务 3 档 × 5 个初态</div><div><b>1,620 局</b>全员通过接入后的正式规模</div></div></div></header>
+<p>同一只右手、同一组起点、同一个物理裁判。检验模型能否选对手形，独立控制手指，在手内调整物体，并准确放稳。当前处于方案设计阶段，八个模型尚无本轮成绩。</p>
+<div class="stats"><div><b>8 款</b>4 款 9B · 4 款 27B</div><div><b>6 个维度</b>每维 2 个物理任务</div><div><b>180 组</b>每任务 3 档 × 5 个初态</div><div><b>1,440 局</b>全员通过接入后的正式规模</div></div></div></header>
 <nav><div><a href="#radar">能力雷达</a><a href="#platform">仿真与本体</a><a href="#cohort">模型准入</a><a href="#suite">任务与判分</a><a href="#metric">统计口径</a><a href="#example">已有证据</a><a href="#run">实施顺序</a></div></nav>
 <main>
 <section id="radar"><span class="k">01　/　SCORECARD</span><h2>六维能力雷达图</h2>
 <div class="split"><div><div id="chart"></div><div class="legend" id="keys"></div></div><div>
 <h3>每个方向都是一项可复核的成功率</h3>
 <p>每轴满分 100，取两项任务各 15 局的严格通过率均值。相邻两条线的差距可回查到同一物理初态。空白表示缺测，实测零分才画在中心。</p>
-<p>建议先看 Fast 三个 27B 版本，再对照 RUA-R1 两阶段和 9B 组。勾选至多三款叠加，完整数值在下表保留。<a href="#example">先看已有的搬杯脚本实测雷达</a>。</p>
-<div class="bar"><button class="fill" id="load">导入逐局 CSV</button><input hidden id="file" type="file" accept=".csv,text/csv"><button id="blank">下载 1,620 行模板</button><button id="save">导出 SVG</button></div>
+<p>建议先看 Fast 三个 27B 版本，再对照 RUA-R1 最终版和 9B 组。勾选至多三款叠加，完整数值在下表保留。<a href="#example">先看已有的搬杯脚本实测雷达</a>。</p>
+<div class="bar"><button class="fill" id="load">导入逐局 CSV</button><input hidden id="file" type="file" accept=".csv,text/csv"><button id="blank">下载 1,440 行模板</button><button id="save">导出 SVG</button></div>
 <div id="status" role="status"></div><small>离线计算，文件不上传。重新导入会替换整张表。模板仅含计划编号，正式开跑前需另冻结物理快照。</small>
 </div></div>
 <div class="scroll"><table id="scores"></table></div>
-<details><summary>数据格式与配对检查</summary><p>每行一个模型在一个初态的结果。按模板顺序填写列，无引号、逗号内嵌或空白字段。可只提交部分模型，每个已提交模型必须包含完整的 180 行。全空占位结果可保留。模型 ID 为 M03 至 M11。<code>scene_sha256</code> 是包含任务指令、环境和控制器版本、初态与扰动的不可变清单项摘要，<code>success</code> 仅填 0 或 1。相同场次跨模型必须同摘要，不同场次不能复用摘要。<code>common-v1</code> 只用于统一动作协议。导入器检查配对及完整性，无法代替依据物理轨迹复判或证明数据来源。正式归档另附签核清单、完整日志和版本。</p></details>
+<details><summary>数据格式与配对检查</summary><p>每行一个模型在一个初态的结果。按模板顺序填写列，无引号、逗号内嵌或空白字段。可只提交部分模型，每个已提交模型必须包含完整的 180 行。全空占位结果可保留。模型 ID 为 M03 至 M09 和 M11。<code>scene_sha256</code> 是包含任务指令、环境和控制器版本、初态与扰动的不可变清单项摘要，<code>success</code> 仅填 0 或 1。相同场次跨模型必须同摘要，不同场次不能复用摘要。<code>common-v1</code> 只用于统一动作协议。导入器检查配对及完整性，无法代替依据物理轨迹复判或证明数据来源。正式归档另附签核清单、完整日志和版本。</p></details>
 </section>
 <section id="platform"><span class="k">02　/　ENVIRONMENT</span><h2>固定天机双臂与 Sharpa Wave 01 SE，首轮仅右手运动</h2>
 <p>复用已做过钢杯搬运的 R1 几何场景。这里的 R1 指相机与装配配置，与 RUA-R1 模型无关。左侧固定命令并保留碰撞，禁止借力。左手视角的几何误差尚需复核，双手协作单独立项。</p>
@@ -32,14 +32,14 @@
 <p>每局从静置 2.5 s 后同一快照恢复，包含控制目标、延迟队列、接触状态、随机源和场景状态。预抓任务须有实体接触稳定保持 1 s，起始控制目标不得重置到张手。校验空等、重复重置、首帧 RGB 及物理状态。策略推理与工具计算期间冻结仿真时钟，策略等待不导致额外滑落。</p>
 <!--PRIVATE_MEDIA-->
 </section>
-<section id="cohort"><span class="k">03　/　CHECKPOINTS</span><h2>九个检查点如何接入</h2>
-<p>只纳入指定的 03–11，主测冻结权重，所有模型使用相同语义和可见信息。保留各自分词与图像处理，封装层仅负责格式转换和坐标映射。模型、模板、精度、解析器、适配代码分别锁版本。</p>
+<section id="cohort"><span class="k">03　/　CHECKPOINTS</span><h2>八个检查点如何接入</h2>
+<p>只纳入原编号 03–09 和 11，主测冻结权重，所有模型使用相同语义和可见信息。保留各自分词与图像处理，封装层仅负责格式转换和坐标映射。模型、模板、精度、解析器、适配代码分别锁版本。</p>
 <div class="scroll"><table id="models"></table></div>
 <!--PRIVATE_INVENTORY-->
-<div class="note warn"><b>Ora 是首先要验证的兼容性风险。</b> <a href="https://huggingface.co/Amazon-FAR/Ora-BF16">官方模型卡</a>与<a href="https://github.com/amazon-far/Ora">原项目</a>描述的是带动作分词器的双臂 YAM 策略。先用离线样本检查视角数量、关节归一化、动作解码和输出自由度。不能用一维开合硬推 22 轴，或给某一路单独补抓取逻辑。若不能表达同一动作，记为未适配，训练新解码器或重定向后的版本单列。相同准入规则适用于其他八款。</div>
+<div class="note warn"><b>Ora 是首先要验证的兼容性风险。</b> <a href="https://huggingface.co/Amazon-FAR/Ora-BF16">官方模型卡</a>与<a href="https://github.com/amazon-far/Ora">原项目</a>描述的是带动作分词器的双臂 YAM 策略。先用离线样本检查视角数量、关节归一化、动作解码和输出自由度。不能用一维开合硬推 22 轴，或给某一路单独补抓取逻辑。若不能表达同一动作，记为未适配，训练新解码器或重定向后的版本单列。相同准入规则适用于其他七款。</div>
 <h3>共享接口与原生系统分开报告</h3>
 <p><b>主表</b>只比较能无特权表达统一动作的冻结模型。先用受控输入验证观测与指令语义，再用合成合法动作检验映射，最后用真实模型短测。适配器不可逆或需要训练则不入主表。接口通过后，模型输出非法动作按失败规则处理，不能挑掉表现差的模型。</p>
-<p><b>附表</b>允许 Fast 的原生工具、SPAR 或 RUA-R1 的原生动作格式、Ora 专用动作解码与重定向。仍用同场景与同判据，披露新增传感器、手形库和训练数据，度量整套系统。不得把附表的分数填入主雷达。若统一协议覆盖不足，先公布覆盖率与不兼容原因。若需九款都参加，可另设离散动作选择试验，让各模型在同一组候选腕指动作中选编号。需先验证所有模型的选择接口。该试验仅测动作选择能力。</p>
+<p><b>附表</b>允许 Fast 的原生工具、SPAR 或 RUA-R1 的原生动作格式、Ora 专用动作解码与重定向。仍用同场景与同判据，披露新增传感器、手形库和训练数据，度量整套系统。不得把附表的分数填入主雷达。若统一协议覆盖不足，先公布覆盖率与不兼容原因。若需八款都参加，可另设离散动作选择试验，让各模型在同一组候选腕指动作中选编号。需先验证所有模型的选择接口。该试验仅测动作选择能力。</p>
 </section>
 <section id="suite"><span class="k">04　/　TASKS</span><h2>12 项任务分别检验什么</h2>
 <p>每轴首项标为「先导」。每项 3 个难度档，每档 5 个独立留出初态。除标明预抓或预接近者，均从空手统一起姿开始。表中尺寸和阈值是拟议值，须先用固定脚本、静置对照与错误动作验收，锁定后才能开始计分。</p>
@@ -48,7 +48,7 @@
 <div class="duo"><div><h3>物理证据</h3>每毫秒记录接触对、法向力、物体相对位姿、关节与执行命令。载荷须超过按静置噪声标定后冻结的阈值。握持要求拇指和指定指在相对两侧承载，接触法向夹角 ≥ 120°。悬空期间无环境支撑。放稳要求支撑连续、指物无再接触 1 s，末 0.5 s 速度低于 20 mm/s、角速度低于 0.2 rad/s。</div><div><h3>判分反例</h3>滑桌冒充抬起、掌托冒充指尖捏取、邻键误触、转腕冒充手内转动、孔口悬停冒充插入、脱手后再碰均须被拒绝。物体穿透、瞬移或仿真发散须区分模型违规与数值异常。异常留档，判分器只读物理记录，模型自报完成不生效。</div></div>
 </section>
 <section id="metric"><span class="k">05　/　MEASUREMENT</span><h2>主分看任务是否完成，诊断指标解释差距</h2>
-<div class="note"><b>每轴 = 100 × 该轴通过局数 / 30。</b> 六轴等权宏平均等于 180 局总成功率。每轴一局影响 3.33 个百分点，每项一局影响 6.67 个百分点。不得按九模型最大值归一化或用多边形面积排名。</div>
+<div class="note"><b>每轴 = 100 × 该轴通过局数 / 30。</b> 六轴等权宏平均等于 180 局总成功率。每轴一局影响 3.33 个百分点，每项一局影响 6.67 个百分点。不得按八模型最大值归一化或用多边形面积排名。</div>
 <div class="scroll"><table><tr><th>指标组</th><th>计算口径</th><th>回答的问题</th></tr>
 <tr><td>任务与阶段</td><td>严格成功数 / 全部有效局。另计接近、有效接触、抬起、目标到达、卸载、撤离的累计到达率和相邻阶段条件通过率。无前置样本报 NA。</td><td>卡在接触、搬运，还是最后松手？</td></tr>
 <tr><td>空间精度</td><td>记录首次接触偏差、目标面内误差 mm、角差 °、插入深度 mm 的中位数和 P95。按达到对应阶段的样本统计，同时显示覆盖数。</td><td>成功率相同时谁更精准？</td></tr>
@@ -62,7 +62,7 @@
 <p>报告每项分子、分母与 Wilson 95% 区间。模型差用同初态成对比较，按任务和难度分层，在层内成对重采样 10,000 次给出总分差的 95% 区间及双方独胜数。多模型显著性检验预先指定对照并用 Holm 校正。留出集只做一次正式统计，结论限于固定任务分布。</p>
 </section>
 <section id="example"><span class="k">06　/　EVIDENCE</span><h2>为什么把释放单独列为一轴</h2>
-<div class="split"><div><div id="ref"></div><div id="refkeys" class="legend"></div></div><div><h3>已有的 R1 钢杯脚本，非九模型成绩</h3>
+<div class="split"><div><div id="ref"></div><div id="refkeys" class="legend"></div></div><div><h3>已有的 R1 钢杯脚本，非八模型成绩</h3>
 <p>从历史 288 局水平定位偏移实验中取三个档位。每档相同的三个起点、八个方向，共 24 局。无复碰指搬运成功且再接触时长为零。此图只用于诊断这次搬杯，和上方六维分数独立。</p>
 <div class="scroll"><table id="history"></table></div>
 <p>偏移 2 mm 时 24 次均能抓起并搬运，只有 2 次严格通过。全量 288 局中 216 局因脱离后再接触失败。因此需要专门观察卸载与撤指，单看最终是否站稳会高估能力。</p>
@@ -72,14 +72,14 @@
 <ol>
 <li><b>场景复现。</b> 先重放历史场景的成功与失败控制序列，复核 1 ms 接触、录像与判分。冻结双侧关节名、碰撞网格、相机、驱动、控制器及软件版本。每个新物体单独做摩擦、质量与穿透检查。</li>
 <li><b>先做六项脚本和反例。</b> 每轴先导任务各准备 3 个独立开发起点，覆盖三档。要求固定脚本逐个通过、重复回放一致、静置和对应反例全拒绝。静置能完成或脚本无法完成的场景先修复，保留变更记录。禁止看过模型结果后换题。</li>
-<li><b>准入与先导。</b> 每个权重核验上游版本、分片摘要及处理器。用已知指令单测张手、拇指对掌、单指屈伸、限位、坐标方向、停止和回执。每款 6 × 3 = 18 局，最多 162 局，不并入正式集。全模型不动或同一接口错误集中出现时，先检查接口和裁判。</li>
-<li><b>冻结正式集。</b> 补齐另六项，独立保管留出初态。验收固定脚本、临界值正反例和首帧一致性，锁定版本与配对摘要。每个合格模型 180 局，八款为 1,440 局，九款为 1,620 局。先导后的参数调整对所有模型统一生效，留出结果不回流调参。</li>
+<li><b>准入与先导。</b> 每个权重核验上游版本、分片摘要及处理器。用已知指令单测张手、拇指对掌、单指屈伸、限位、坐标方向、停止和回执。每款 6 × 3 = 18 局，最多 144 局，不并入正式集。全模型不动或同一接口错误集中出现时，先检查接口和裁判。</li>
+<li><b>冻结正式集。</b> 补齐另六项，独立保管留出初态。验收固定脚本、临界值正反例和首帧一致性，锁定版本与配对摘要。每个合格模型 180 局，八款全部准入时共 1,440 局。先导后的参数调整对所有模型统一生效，留出结果不回流调参。</li>
 <li><b>运行与审计。</b> 双 RTX PRO 5000 72 GB 上先试 BF16、单序列、禁用推测解码，9B 先试单卡，27B 先试 TP=2。只在后端支持时使用，记录后端、显存、种子和生成参数。正式测速独占实例，避免互扰。由先导各模型每局实际墙钟和加载开销估算排期。</li>
 <li><b>交付。</b> 保存每局头部和右腕全程录像、带时间戳动作回执、推理与工具事件、物理轨迹和判分证据。另生成含推理等待的原速对照。交叉重放、复算成绩、检查录像后导出雷达、任务矩阵和同初态胜负表。</li>
 </ol>
 <p class="note"><b>优先验证的两个问题</b>　相同的握持能否在不同位置无再接触地释放？锁住腕部后，模型能否仅靠手指改变被握物体的姿态？这两组对照能最快发现只会整体开合的策略。</p>
 </section>
-<footer>设计版本 0.1　 ·　仅限离线仿真　 ·　未执行模型评测　 ·　不作为真机放行依据</footer>
+<footer>设计版本 0.2　 ·　仅限离线仿真　 ·　未执行模型评测　 ·　不作为真机放行依据</footer>
 </main>
 <script>
 'use strict'
@@ -92,9 +92,8 @@ const models=[
 ['Fast-RUA-27B-SFT','同系列尺寸对照','固定与 9B 语义一致的工具及观测'],
 ['Fast-RUA-27B-RL','与 27B-SFT 对照','复用同一动作封装及预算'],
 ['Fast-RUA-27B-Real','检查真机版本迁移','核查相机约定和坐标系，不增加私有技能'],
-['RUA-R1-Stage1','阶段一对照','核验工具参数、动作段和返回格式'],
-['RUA-R1','与 Stage1 对照','复用相同动作接口、反馈与段数上限']]
-const names=models.map((_,i)=>'M'+String(i+3).padStart(2,'0'))
+['RUA-R1','与 Fast 27B 系列对照','核验工具参数、动作段和返回格式']]
+const names=['M03','M04','M05','M06','M07','M08','M09','M11']
 const axes=['多指包握','指尖精捏','单指控制','手内调整','精密装配','稳定释放']
 const tasks=[
 ['钢杯搬运','空手，握无盖钢杯','拇指和至少另外两指承载，抬高 ≥20 mm 持续 0.3 s，悬空移至目标 ±10 mm 并保持 1 s，不要求放下。','水平距离 50 / 75 / 100 mm'],
@@ -171,7 +170,7 @@ function display(){
  el('scores').querySelectorAll('input').forEach(c=>c.onchange=()=>{let m=c.dataset.id;selected=c.checked?[...selected,m]:selected.filter(s=>s!==m);display()})
  radar('chart','keys',axes,selected.map(m=>({v:res.get(m).win.map(x=>x/30*100),label:models[names.indexOf(m)][0],key:m})),'统一接口 · 每轴 30 局 · 单位 %')
  if(!selected.length&&res.size)el('chart').querySelector('text[style]').textContent='请选择模型'
- el('status').className='';el('status').textContent='当前已导入 '+res.size+' / 9 款，'+res.size*180+' 局。'+(res.size?'勾选表格左侧进行比较。':'尚无本轮模型实测。')
+ el('status').className='';el('status').textContent='当前已导入 '+res.size+' / '+names.length+' 款，'+res.size*180+' 局。'+(res.size?'勾选表格左侧进行比较。':'尚无本轮模型实测。')
 }
 function download(name,txt,type){
  let a=document.createElement('a'),u=URL.createObjectURL(new Blob([txt],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)
