@@ -2,7 +2,11 @@
 
 通过 `git log -1 -- docs/progress.md` 查询本次交接的提交和时间。每轮工作更新本页，历史记录保留在 Git 中。
 
-## 当前交接 · Sharpa 右手 P1 物理验收
+## 当前交接 · Sharpa 基础控制预检进行中
+
+2027-01-01，分支 work/sharpa-native-mac，基于 c6ff7e53749dfb69d54ee40afc05102a98567c26。Fast-RUA 5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1、PyRUA-Lean fbabc0e341b0aad39cde12dd5c49e34a112846b3 均未改动，后者未参与。四类模拟适配和阶段结果见[预检记录](../experiments/dexterity/sharpa/CONTROL.md)。执行 basischeck.py、screen.py 和 progress_html.py。固定脚本 18/18，9B SFT 和 Ora 均为 2/18，SPAR 进行中。RUA-R1 仅做接口协议、观测和固定指令测试。正式队列等待全部 144 个预检记录，尚无正式成绩。保留运行中的独立目录，勿重复发车。未完成的适配保留工作分支。
+
+## 既往记录 · Sharpa 右手 P1 物理验收
 
 2027-01-01，基于 `480be9b7f1238024d7cf1c08423b0883139dda5a`，分支 `work/sharpa-p1-mac`。沿用 P0 两个子模块版本。新增[十二项任务、固定控制器与判分](../experiments/dexterity/sharpa/README.md)。每项 3 档 × 5 起点，固定脚本 180/180 通过。每个起点重建后续 100 步与原广义位置逐值一致。每档首个起点共 36 条阳性及 108 条离线反例符合预期。12 段挑战档视频已完整解码。私有场景、初始化命令及录像未公开。
 
