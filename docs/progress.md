@@ -2,7 +2,14 @@
 
 通过 `git log -1 -- docs/progress.md` 查询本次交接的提交和时间。每轮工作更新本页，历史记录保留在 Git 中。
 
-## 当前交接 · Sharpa 正式首轮已启动
+## 当前交接 · Sharpa 归档与续评
+
+2027-01-02，work/sharpa-formal-v1-mac，基于 c9c9586e2c8a0ac6622955c2667e72d1722f6d93。沿用 Fast-RUA 5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1 与 PyRUA-Lean fbabc0e341b0aad39cde12dd5c49e34a112846b3，后者不参评。按[续评协议](../experiments/dexterity/sharpa/FORMAL.md)保留 805 个有效结果，逐项核对 477 个缺项与 158 个上下文异常。采用独立的临时工作目录、对象归档、原判与复跑分层索引。未改原生决策、仿真和判分实现。原等待进程已由独占队列接替，请勿重复启动。
+
+- 执行 resume_audit.py --check-plan、audit_first.py、Sharpa 单测及 bash scripts/check.sh。核验 180 个初态与冻结摘要。对象存储上 12 段验收视频共 1629 帧完整解码。原 Fast 9B、Ora 及续跑 27B Real 首局重放一致。27B Real 首个复跑起点 40 轮后未通过，属于有效失败。第二个起点有一次 65863 输入及 1400 输出，已越过旧窗口并正常返回。
+- 继续跟踪归档、其余服务启动和有效覆盖。复跑使用新窗口，不能把合并指标作为全部使用原始配置的结论。保留工作分支，尚未合并或发布主线。
+
+## 既往记录 · Sharpa 正式首轮已启动
 
 2027-01-01，work/sharpa-formal-v1-mac，基于 816e8ded956d7aca51b4f9990ab29000c3f4f2f6。Fast-RUA 5fcb7f31287f9276d87aa2b83fcdd54bbccd96e1 和 PyRUA-Lean fbabc0e341b0aad39cde12dd5c49e34a112846b3 均未修改，后者不参评。按最新决定结束预检阶段，不补缺失预检，不再按模型调优。[正式协议、运行与复核](../experiments/dexterity/sharpa/FORMAL.md)。8 系统各 180 局。已核对 180 个配对起点、服务配置和首批两条完整控制回放。Fast 9B 有上下文超限待复核。保持独立队列，勿重复发车或覆盖待复核局。
 
